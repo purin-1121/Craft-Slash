@@ -1,0 +1,11 @@
+# C++ファイルはBOM付きUTF-8で保存し、Visual Studioの文字コード誤認を防ぐ。
+[*.{cpp,h,hpp,c,cc,cxx,hxx,inl}]
+charset = utf-8-bom
+
+# シェーダーの標準保存形式はBOMなしUTF-8。SkyPSは下の個別設定を優先する。
+[*.{hlsl,hlsli}]
+charset = utf-8
+
+# SkyPSの元ファイルはVisual StudioのUnicode形式で保存する。
+[Resources/Shaders/Sky/SkyPS.hlsl]
+charset = utf-16le

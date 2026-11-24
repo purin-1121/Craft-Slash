@@ -1,0 +1,3 @@
+# Save shader sources without a UTF-8 BOM: FXC rejects it as an illegal character.
+[*.{hlsl,hlsli}]
+charset = utf-8
