@@ -8,6 +8,7 @@ bool ModelResource::Load(const std::string& filePath)
     m_skinMeshes = std::make_shared<std::vector<SkinMesh>>();
     m_importer = std::make_unique<Assimp::Importer>();
 
+    // 面を三角形に分割し、同一頂点をまとめ、頂点ごとのボーンの影響数を制限して読み込む。
     m_scene = m_importer->ReadFile(
         filePath,
         aiProcess_Triangulate |
@@ -40,7 +41,7 @@ bool ModelResource::Load(const std::string& filePath)
 }
 
 //============================================================
-// Assimpで読み込んだシーンからスキニング情報を構築する
+// 別FBXのモーションを読み込み、表示する形状と骨格は元モデルから参照する。
 //============================================================
 bool ModelResource::LoadAnimation(
     const std::string& filePath,
@@ -80,9 +81,11 @@ bool ModelResource::LoadAnimation(
         return false;
     }
 
+    // クリップのaiSceneが有効であり続けるようにImporterを保持する。
     m_importer = std::move(importer);
     m_scene = scene;
     m_baseModel = modelResource;
+    // 頂点・インデックス・メッシュ内のボーン情報はコピーせず、元モデルの配列を共有する。
     m_skinMeshes = modelResource->m_skinMeshes;
     m_skinBones.clear();
     m_boneNameToID.clear();
@@ -119,7 +122,7 @@ bool ModelResource::LoadSkinningData(const aiScene* scene)
         skinMesh.vertices.resize(mesh->mNumVertices);
 
         // ---------------------------------------------
-        // ① 頂点座標と法線をコピーする
+        // 頂点座標・法線・UVを読み込む。
         // ---------------------------------------------
         for (unsigned int i = 0; i < mesh->mNumVertices; ++i)
         {
@@ -137,12 +140,13 @@ bool ModelResource::LoadSkinningData(const aiScene* scene)
             if (mesh->HasTextureCoords(0))
             {
                 vertex.textureCoordinate = mesh->mTextureCoords[0][i];
+                // テクスチャを参照するV座標の上下を反転する。
                 vertex.textureCoordinate.y = 1.0f - vertex.textureCoordinate.y;
             }
         }
 
         // ---------------------------------------------
-        // ② ボーン情報とウェイトを読み込む
+        // ボーン情報とウェイトを読み込む。
         // ---------------------------------------------
         for (unsigned int i = 0; i < mesh->mNumBones; ++i)
         {
@@ -195,7 +199,7 @@ bool ModelResource::LoadSkinningData(const aiScene* scene)
             }
         }
         // ---------------------------------------------
-        // ③ ウェイトの合計を1に正規化する
+        // 影響を受けるボーンがある頂点は、ウェイトの合計を1にそろえる。
         // ---------------------------------------------
         for (SkinVertex& vertex : skinMesh.vertices)
         {
@@ -217,7 +221,7 @@ bool ModelResource::LoadSkinningData(const aiScene* scene)
         }
 
         // ---------------------------------------------
-        // ④ 三角形のインデックスをコピーする
+        // 三角形を作る頂点番号を順番にコピーする。
         // ---------------------------------------------
         for (unsigned int i = 0; i < mesh->mNumFaces; ++i)
         {

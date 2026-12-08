@@ -18,7 +18,7 @@ namespace
 {
     DirectX::XMFLOAT4X4 ToRowVectorMatrix(const aiMatrix4x4& matrix)
     {
-        // Assimp uses column-vector transforms. Transpose for HLSL row-vector mul.
+        // Assimpの列ベクトル用の行列を転置し、HLSLの mul(頂点, 行列) に合わせる。
         return DirectX::XMFLOAT4X4(
             matrix.a1, matrix.b1, matrix.c1, matrix.d1,
             matrix.a2, matrix.b2, matrix.c2, matrix.d2,
@@ -43,6 +43,7 @@ CpuSkinnedRenderer::GetOrCreateSharedGpuResources(
         std::weak_ptr<SharedModelGpuData> resources;
     };
 
+    // 同じモデル・デバイスの描画リソースを再利用する。weak_ptrはキャッシュ自身に所有させないために使う。
     static std::unordered_map<const ModelResource*, CacheEntry> cache;
     static std::mutex cacheMutex;
     std::lock_guard<std::mutex> lock(cacheMutex);
@@ -71,6 +72,7 @@ CpuSkinnedRenderer::GetOrCreateSharedGpuResources(
             return nullptr;
         }
 
+        // 読み込み用の頂点を、頂点シェーダーが受け取るレイアウトに詰め替える。
         std::vector<GpuSkinnedVertex> vertices;
         vertices.reserve(skinMesh.vertices.size());
         for (const SkinVertex& source : skinMesh.vertices)
@@ -94,6 +96,7 @@ CpuSkinnedRenderer::GetOrCreateSharedGpuResources(
         D3D11_BUFFER_DESC vertexDesc{};
         vertexDesc.ByteWidth = static_cast<UINT>(
             vertices.size() * sizeof(GpuSkinnedVertex));
+        // 変形前の頂点を一度だけGPUへ渡す。描画時の変形は頂点シェーダーが行う。
         vertexDesc.Usage = D3D11_USAGE_IMMUTABLE;
         vertexDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 
@@ -121,6 +124,7 @@ CpuSkinnedRenderer::GetOrCreateSharedGpuResources(
             return nullptr;
         }
 
+        // 圧縮された埋め込み画像では mWidth がバイト数、mHeight が0になる。
         const aiTexture* embeddedTexture =
             scene->GetEmbeddedTexture(texturePath.C_Str());
         if (embeddedTexture == nullptr || embeddedTexture->mHeight != 0)
@@ -194,6 +198,7 @@ bool CpuSkinnedRenderer::CreateFromResource(
         if (skinMesh.vertices.empty() || skinMesh.indices.empty())
             continue;
 
+        // ボーンがないメッシュでも、要素数0のバッファを作らないよう最低1要素を確保する。
         const size_t elementCount = (std::max)(size_t(1), skinMesh.bones.size());
         if (elementCount > UINT_MAX / sizeof(DirectX::XMFLOAT4X4))
             return false;
@@ -202,6 +207,7 @@ bool CpuSkinnedRenderer::CreateFromResource(
         D3D11_BUFFER_DESC boneDesc{};
         boneDesc.ByteWidth = static_cast<UINT>(
             elementCount * sizeof(DirectX::XMFLOAT4X4));
+        // キャラクターごとに姿勢が変わるので、行列だけをCPUから毎回書き込めるようにする。
         boneDesc.Usage = D3D11_USAGE_DYNAMIC;
         boneDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         boneDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
@@ -218,6 +224,7 @@ bool CpuSkinnedRenderer::CreateFromResource(
             return false;
         }
 
+        // 頂点シェーダーが行列の配列として読めるよう、バッファにSRVを作る。
         D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
         srvDesc.Format = DXGI_FORMAT_UNKNOWN;
         srvDesc.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
@@ -276,6 +283,7 @@ bool CpuSkinnedRenderer::UpdateBoneMatrices(
 
         const auto uploadStart = Clock::now();
         D3D11_MAPPED_SUBRESOURCE mapped{};
+        // 前回の内容を保持する必要がないので、WRITE_DISCARDで行列をまとめて書き直す。
         const HRESULT hr = context->Map(
             gpuMesh.boneBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD,
             0, &mapped);
@@ -367,6 +375,7 @@ void CpuSkinnedRenderer::Draw(
         const MeshGpuData& mesh = m_meshes[i];
         const SharedMeshGpuData& sharedMesh = m_sharedModelGpuData->meshes[i];
 
+        // ピクセルシェーダーの t0 に画像、頂点シェーダーの t1 にボーン行列を渡す。
         ID3D11ShaderResourceView* textureView =
             sharedMesh.diffuseTexture.Get();
         context->PSSetShaderResources(0, 1, &textureView);
@@ -386,6 +395,7 @@ void CpuSkinnedRenderer::Draw(
         context->DrawIndexed(sharedMesh.indexCount, 0, 0);
     }
 
+    // 描画後に、この描画で使ったボーン行列のバインドを解除する。
     ID3D11ShaderResourceView* nullView = nullptr;
     context->VSSetShaderResources(1, 1, &nullView);
 }

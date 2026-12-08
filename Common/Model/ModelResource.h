@@ -53,6 +53,7 @@ struct SkinMesh
     unsigned int materialIndex = 0;
 };
 
+// FBXの読み込み結果を保持し、描画用の形状とAnimatorが参照する骨格・クリップを提供する。
 class ModelResource
 {
 public:
@@ -63,12 +64,12 @@ public:
         const std::string& filePath,
         const std::shared_ptr<ModelResource>& modelResource);
 
-    // 読み込んだシーンを取得する
-    // Keep model-specific bones and bind poses when applying shared clips.
+    // 別FBXのクリップを使う場合も、姿勢を当てる骨格は元モデルから取得する。
     const aiScene* GetSkeletonScene() const
     {
         return m_baseModel ? m_baseModel->GetSkeletonScene() : m_scene;
     }
+    // このリソース自身のFBX。モデル用なら素材など、クリップ用ならモーションを取得できる。
     const aiScene* GetScene() const
     {
         return m_scene;

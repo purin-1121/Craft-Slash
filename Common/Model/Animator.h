@@ -7,6 +7,7 @@
 
 #include "ModelResource.h"
 
+// キャラクターごとに再生時刻と姿勢を保持し、現在のボーン変形行列を求める。
 class Animator
 {
 public:
@@ -27,6 +28,9 @@ public:
 
     // アニメーションが終了しているかどうか
     bool IsEnd() { return m_isEnd; }
+
+    // 選択中のアニメーションの長さを秒で返す。未選択なら 0 秒。
+    float GetDurationSeconds() const;  
 
     // 再生速度変更
     void SetMultiplyer(float mult) { m_multiplier = mult; }
@@ -52,8 +56,9 @@ public:
 
 
 private:
-    // ノードのアニメーションを再帰的に計算する
+    // モデルのノード名と、姿勢の書き込み先を登録する。
     void CacheNode(const aiNode* node);
+    // 親の姿勢を子へ渡しながら、階層全体の姿勢を計算する。
     void CalculateNode(
         const aiNode* node,
         const aiMatrix4x4& parentTransform);

@@ -12,7 +12,7 @@
 
     namespace
     {
-        // Mixamo exports can use different namespaces for the same skeleton.
+        // MixamoのFBX間でボーン名の接頭辞が異なる場合に備え、':' より後ろの名前で照合する。
         std::string CanonicalNodeName(const std::string& name)
         {
             if (name.compare(0, 9, "mixamorig") == 0)
@@ -22,6 +22,14 @@
                     return name.substr(separator + 1);
             }
             return name;
+        }
+        // アニメーション元のノードを名前で検索できるよう、階層を再帰的にたどる。
+        void CacheSourceNodes(const aiNode* node,
+            std::unordered_map<std::string, const aiNode*>& nodes)
+        {
+            nodes.emplace(CanonicalNodeName(node->mName.C_Str()), node);
+            for (unsigned int i = 0; i < node->mNumChildren; ++i)
+                CacheSourceNodes(node->mChildren[i], nodes);
         }
         //====================================================
         // 位置・拡縮キーの補間
@@ -36,13 +44,6 @@
         // countが0の場合は、アニメーションキーがないため
         // ノードが元々持っている値(fallback)を使用する。
         //====================================================
-        void CacheSourceNodes(const aiNode* node,
-            std::unordered_map<std::string, const aiNode*>& nodes)
-        {
-            nodes.emplace(CanonicalNodeName(node->mName.C_Str()), node);
-            for (unsigned int i = 0; i < node->mNumChildren; ++i)
-                CacheSourceNodes(node->mChildren[i], nodes);
-        }
         aiVector3D InterpolateVector(
             const aiVectorKey* keys, // 補間対象のキー配列
             unsigned int count,      // キーの個数
@@ -167,6 +168,7 @@
     if (scene == nullptr || scene->mRootNode == nullptr)
         return;
 
+    // モデル側の骨格を登録し、メッシュ内のボーン番号から対応ノードを引けるようにする。
     CacheNode(scene->mRootNode);
 
     for (const SkinMesh& mesh : m_model->GetSkinMeshes())
@@ -184,6 +186,7 @@
     m_globalInverseTransform = scene->mRootNode->mTransformation;
     m_globalInverseTransform.Inverse();
 }
+// クリップのチャンネルをモデル側の骨格に名前で割り当て、先頭の姿勢を作る。
 bool Animator::Play(unsigned int animationIndex, bool isLoop)
 {
     if (!m_model || !m_model->GetScene())
@@ -212,7 +215,7 @@ bool Animator::Play(unsigned int animationIndex, bool isLoop)
             {
                 const auto& targetBind = targetNode->mTransformation;
                 const auto& sourceBind = sourceIt->second->mTransformation;
-                // Retain the model's bind translation; transfer only clip motion.
+                // モデルの基準位置を保つため、モデル側とクリップ側の基準位置の差を記録する。
                 m_animationPositionOffsetsByNode.emplace(targetNode, aiVector3D(
                     targetBind.a4 - sourceBind.a4,
                     targetBind.b4 - sourceBind.b4,
@@ -270,7 +273,7 @@ void Animator::Update(float deltaTime)
             {
                 m_time += std::max(deltaTime * m_multiplier, 0.0f);
 
-                // ゲームの経過時間(deltaTime)は秒単位なので、
+                // 秒で積算した再生時間を、キー検索に使うTicksへ変換する。
                 const double elapsedTicks = m_time * ticksPerSecond;
 
                 if (m_isLoop)
@@ -297,8 +300,7 @@ void Animator::Update(float deltaTime)
         // ノード計算を開始する時刻
         const auto poseStart = Clock::now();
 
-        // 前フレームの結果を消去する
-        //m_globalTransforms.clear();   
+        // キャッシュ済みの各ノードの行列を今回の姿勢で上書きする。
 
         // ルートノードから全階層の変換行列を計算する
         CalculateNode(scene->mRootNode, aiMatrix4x4());
@@ -315,7 +317,7 @@ void Animator::Update(float deltaTime)
         // Animator::Update() の処理時間を集計
         //================================================
 
-        // 1秒ごとの集計に使用する変数
+        // 全AnimatorのUpdate呼び出しを、約1秒ごとに集計する。
         static auto lastLogTime = Clock::now();
         static double totalPoseMs = 0.0;
         static double totalUpdateMs = 0.0;
@@ -377,12 +379,13 @@ void Animator::Update(float deltaTime)
     aiVector3D scaling;
     aiQuaternion rotation;
     aiVector3D position;
+    // モデルの基準姿勢を拡縮・回転・位置に分け、キーがない成分の初期値にする。
     node->mTransformation.Decompose(scaling, rotation, position);
 
     position = InterpolateVector(
         channel->mPositionKeys, channel->mNumPositionKeys,
         m_animationTimeTicks, position);
-    // Constant bind offsets must not be added to a different character's hips.
+    // 位置キーがあるときだけ基準位置の差を加え、クリップ側の位置をモデル側の基準に合わせる。
     if (channel->mNumPositionKeys > 0)
     {
         const auto offset = m_animationPositionOffsetsByNode.find(node);
@@ -402,6 +405,7 @@ void Animator::Update(float deltaTime)
     aiMatrix4x4::Scaling(scaling, scaleMatrix);
     rotationMatrix = aiMatrix4x4(rotation.GetMatrix());
     aiMatrix4x4::Translation(position, translationMatrix);
+    // Assimpの列ベクトル規約では、頂点に対して拡縮 → 回転 → 平行移動の順に作用する。
     return translationMatrix * rotationMatrix * scaleMatrix;
 }
 void Animator::CacheNode(const aiNode* node)
@@ -418,18 +422,18 @@ void Animator::CacheNode(const aiNode* node)
         const aiNode* node,
         const aiMatrix4x4& parentTransform)
     {
-        // ① このノードのローカル変換行列を計算
+        // 親ノードを基準にした、このノードの変換行列を計算する。
         aiMatrix4x4 localTransform =
             CalculateLocalTransform(node);
 
-        // ② 親の変換行列と合成して、ワールド空間での変換行列を求める
+        // 親までの変換と合成し、シーン階層の起点を基準にした行列にする。
         aiMatrix4x4 global =
             parentTransform * localTransform;
 
-        // ③ 計算結果をノード名で保存する
+        // 計算結果をノードのポインタで保存する。
         m_globalTransforms[node] = global;
 
-        // ④ 子ノードも再帰的に計算する
+        // この行列を親の変換として子ノードに渡す。
         for (unsigned int i = 0; i < node->mNumChildren; ++i)
         {
             CalculateNode(node->mChildren[i], global);
@@ -454,6 +458,20 @@ void Animator::CacheNode(const aiNode* node)
         return &transformIt->second;
     }
 
+    float Animator::GetDurationSeconds() const
+    {
+        // まだ Play() でアニメーションが選ばれていなければ 0 秒。
+        if (!m_animation)
+            return 0.0;
+
+        // tick 数を秒に直す。未設定時は 25 tick/秒を使う。
+        const float ticksPerSecond = m_animation->mTicksPerSecond > 0.0
+            ? m_animation->mTicksPerSecond
+            : 25.0;
+
+        return m_animation->mDuration / ticksPerSecond;
+    }
+
     bool Animator::GetModelSpaceTransform(
         const std::string& nodeName,
         aiMatrix4x4& transform) const
@@ -463,6 +481,7 @@ void Animator::CacheNode(const aiNode* node)
         if (globalTransform == nullptr)
             return false;
 
+        // 読み込み時のルート変換を取り除き、武器の取り付けなどに使うモデル空間の姿勢を返す。
         transform = m_globalInverseTransform * (*globalTransform);
         return true;
     }
@@ -506,6 +525,8 @@ void Animator::GetSkinningMatrices(
             continue;
         }
 
+        // 右から順に、変形前の頂点をボーンの基準空間へ移し、現在の姿勢を適用し、
+        // 読み込み時のルート変換を取り除いてモデル空間へ戻す。
         matrices[i] = m_globalInverseTransform
             * transformIt->second
             * bone.offsetMatrix;
@@ -528,6 +549,7 @@ void Animator::GetSkinningMatrices(
             if (boneID >= boneMatrices.size())
                 continue;
 
+            // 同じ元頂点を各ボーンの行列で変換し、ウェイトの比率で足し合わせる。
             resultPosition += (boneMatrices[boneID] * vertex.position) * weight;
             totalWeight += weight;
         }
