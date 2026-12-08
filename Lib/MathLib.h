@@ -260,4 +260,15 @@ namespace MathLib
 		return std::round(value * 100.0f) / 100.0f;
 	}
 
+	// ロジスティック関数
+	inline float Logistic(float x) {
+		if (x >= 0.0) {
+			float z = std::exp(-x);
+			return 1.0 / (1.0 + z);
+		} else {
+			float z = std::exp(x);
+			return z / (1.0 + z);
+		}
+	}
+
 };

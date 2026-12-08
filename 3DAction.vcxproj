@@ -204,8 +204,17 @@
       </SubType>
     </ClInclude>
     <ClInclude Include="Game\GamePlay\Actor\BuffData.h" />
+    <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
+    <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
     <ClInclude Include="Game\GamePlay\Data\ProductData.h" />
     <ClInclude Include="Game\GamePlay\GameState.h" />
+    <ClInclude Include="Game\GamePlay\State\Boss\BossBrain.h" />
+    <ClInclude Include="Game\GamePlay\State\Boss\BossMove.h" />
+    <ClInclude Include="Game\GamePlay\State\PlayerState\PlayerRoll.h" />
+    <ClInclude Include="HitStop.h">
+      <SubType>
+      </SubType>
+    </ClInclude>
     <ClInclude Include="Lib\CameraManager.h">
       <SubType>
       </SubType>
@@ -348,7 +357,6 @@
     <ClInclude Include="Common\Draw\ShadowRenderer.h" />
     <ClInclude Include="Game\GamePlay\Gimmicks\Shop.h" />
     <ClInclude Include="Game\GamePlay\Data\ShopData.h" />
-    <ClInclude Include="Tools\Animation\Animation.h" />
     <ClInclude Include="Tools\DirectXTK_Utilities\DebugDraw.h" />
     <ClInclude Include="Tools\DirectXTK_Utilities\ReadData.h" />
     <ClInclude Include="Tools\GameContext.h" />
@@ -363,6 +371,9 @@
     <ClInclude Include="Game\GamePlay\Item\Wallet.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
+    <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
+    <ClCompile Include="Game\GamePlay\State\PlayerState\PlayerRoll.cpp" />
     <ClCompile Include="Lib\CameraManager.cpp" />
     <ClCompile Include="Common\Collider\CollisionResolver.cpp" />
     <ClCompile Include="Common\Collider\NarrowPhase.cpp" />
@@ -484,7 +495,6 @@
     </ClCompile>
     <ClCompile Include="Common\Draw\ShadowRenderer.cpp" />
     <ClCompile Include="Game\GamePlay\Gimmicks\Shop.cpp" />
-    <ClCompile Include="Tools\Animation\Animation.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="directx.ico" />
@@ -499,6 +509,8 @@
     <None Include="BombEffect.hlsli" />
     <None Include="packages.config" />
     <None Include="Resources\CSV\Map.csv" />
+    <None Include="Resources\Jsons\BossAlgorithmData.json" />
+    <None Include="Resources\Jsons\BossMoveData.json" />
     <None Include="Resources\Jsons\ProductData.json" />
     <None Include="Resources\Jsons\BossAttackData.json" />
     <None Include="Resources\Jsons\BreakableObjectData.json" />
@@ -625,12 +637,6 @@
     <Import Project="$(VCTargetsPath)\BuildCustomizations\MeshContentTask.targets" />
     <Import Project="packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets" Condition="Exists('packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets')" />
   </ImportGroup>
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>���̃v���W�F�N�g�́A���̃R���s���[�^�[��ɂȂ� NuGet �p�b�P�[�W��Q�Ƃ��Ă��܂��B�����̃p�b�P�[�W��_�E�����[�h����ɂ́A[NuGet �p�b�P�[�W�̕���] ��g�p���܂��B�ڍׂɂ��ẮAhttp://go.microsoft.com/fwlink/?LinkID=322105 ��Q�Ƃ��Ă��������B������Ȃ��t�@�C���� {0} �ł��B</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets'))" />
-  </Target>
   <!-- Unicodeの元ファイルを変更せず、一時コピーをコンパイルする。 -->
   <Target Name="PrepareShaderSources" BeforeTargets="FxCompile">
     <PropertyGroup>
@@ -651,5 +657,11 @@
     </ItemGroup>
     <Copy SourceFiles="@(RuntimeResource)" DestinationFiles="@(RuntimeResource->'$(OutDir)Resources\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(AssimpRuntimeDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>このプロジェクトは、このコンピューター上にない NuGet パッケージを参照しています。それらのパッケージをダウンロードするには、[NuGet パッケージの復元] を使用します。詳細については、http://go.microsoft.com/fwlink/?LinkID=322105 を参照してください。見つからないファイルは {0} です。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\directxtk_desktop_win10.2026.5.8.1\build\native\directxtk_desktop_win10.targets'))" />
   </Target>
 </Project>

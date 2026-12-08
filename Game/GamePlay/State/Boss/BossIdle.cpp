@@ -33,4 +33,5 @@ void BossIdle::Render(const GameContext& gameContext, const SimpleMath::Matrix& 
 
 void BossIdle::Exit()
 {
+	m_owner->SetBeforID(StateID::Idle);
 }

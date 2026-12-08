@@ -1,11 +1,11 @@
 ﻿#include "pch.h"
 #include "Common/Manager/Resources/JsonDataManager.h"
 #include "Common/Collider/ColliderDataApply.h"
-#include "BossAttack.h"
 #include "Game/GamePlay/Enemy/Enemy.h"
 #include "Game/GamePlay/Actor/Player.h"
+#include "BossAttack.h"
 #include "BossChase.h"
-#include "BossIdle.h"
+#include "BossBrain.h"
 #include "Game/GamePlay/Data/BossAttackData.h"
 
 BossAttack::BossAttack(Enemy* owner, const std::vector<BossAttackData>& data)
@@ -36,7 +36,7 @@ void BossAttack::Enter()
 	else
 	{
 		m_owner->GetStateMachine()
-			.RequestChangeState<BossChase>();
+			.RequestChangeState<BossBrain>();
 	}
 }
 
@@ -59,7 +59,7 @@ void BossAttack::Update(const GameContext& gameContext, float elapsedTime)
 
 		m_currentAttack = nullptr;
 		m_owner->GetStateMachine()
-			.RequestChangeState<BossChase>();
+			.RequestChangeState<BossBrain>();
 	}
 }
 
@@ -75,7 +75,9 @@ void BossAttack::Exit()
 {
 	if(m_currentAttack)
 		m_currentAttack->Exit();
+
 	m_owner->AttackOff();
+	m_owner->SetBeforID(StateID::Attack);
 }
 
 bool BossAttack::CanUseAttack(const BossAttackData& data) const

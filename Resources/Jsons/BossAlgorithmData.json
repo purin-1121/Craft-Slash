@@ -1,0 +1,48 @@
+[
+  {
+    "name": "BossA",
+    "responceCurve": ["Linear", "Linear", "Linear", "Linear", "Linear", "Linear"],
+    "minMax": [[0.0, 1.0], [0.0, 1.0], [0.0, 1.0], [0.0, 2.4], [0.5, 1.0], [0.0, 1.0]],
+    "moveRules": [
+      {
+        "moveID": "Retreat",
+        "moveProfile": "retreat",
+        "direction": "AwayFromPlayer",
+        "minDistance": 0.0,
+        "maxDistance": 1.2,
+        "requiresPlayerAttack": true,
+        "priority": 90
+      },
+      {
+        "moveID": "DodgeLeft",
+        "moveProfile": "strafe",
+        "direction": "LeftRelativeToPlayer",
+        "minDistance": 1.2,
+        "maxDistance": 2.4,
+        "requiresPlayerAttack": true,
+        "priority": 80
+      },
+      {
+        "moveID": "DodgeRight",
+        "moveProfile": "strafe",
+        "direction": "RightRelativeToPlayer",
+        "minDistance": 1.2,
+        "maxDistance": 2.4,
+        "requiresPlayerAttack": true,
+        "priority": 80
+      }
+    ],
+    "actionMap": [
+      {
+        "targetConsideration": [0, 4],
+        "actionScore": 100,
+        "actionID": "Attack"
+      },
+      {
+        "targetConsideration": [3],
+        "actionScore": 100,
+        "actionID": "Chase"
+      }
+    ]
+  }
+]

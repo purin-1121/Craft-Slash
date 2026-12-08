@@ -158,11 +158,12 @@ void GamePlay::Update(float elapsedTime)
             // カメラの更新に差分を渡す
             m_gameCamera->Update(elapsedTime, mouseState, static_cast<float>(deltaX), static_cast<float>(deltaY));
         }
-
-        // オブジェクトの更新
-        m_gameObjectManager.Update(elapsedTime * m_multiElapsed, m_gameContext, *m_gameCamera, m_gameState);
-        // 物理制御機構の更新
-        PhysicsUtility::GetInstance()->PhysicsUpdate();
+        // ヒットストップがない場合オブジェクト更新
+        if (!m_hitStop.Consume()) 
+        {
+            // オブジェクトの更新
+            m_gameObjectManager.Update(elapsedTime * m_multiElapsed, m_gameContext, *m_gameCamera, m_gameState);
+        }
         // UIの更新
         m_gamePlayCanvas.Update(m_gameContext, elapsedTime);
         // アナウンスの更新
@@ -352,6 +353,7 @@ void GamePlay::Finalize()
     EventBus::GetInstance()->UnSubscribe(Message::EventID::BOSSDEFEATED, m_clearSubscriptionID);
     EventBus::GetInstance()->UnSubscribe(Message::EventID::FAIL, m_failSubscriptionID);
     EventBus::GetInstance()->UnSubscribe(Message::EventID::CHANGE_GAME_STATE, m_changeStateID);
+    EventBus::GetInstance()->UnSubscribe(Message::EventID::HIT_STOP, m_hitStopID);
 
     // ---- オブジェクトやキャンバスの終了処理 ---- //
     m_gamePlayCanvas.Finalize();
@@ -599,6 +601,11 @@ void GamePlay::SetEvent()
         };
 
     m_failSubscriptionID = EventBus::GetInstance()->Subscribe(Message::EventID::FAIL, fail);
+
+    m_hitStopID = EventBus::GetInstance()->Subscribe(Message::EventID::HIT_STOP,
+                [this](void* p) { 
+            m_hitStop.Request(*static_cast<int*>(p)); 
+        });
 }
 
 void GamePlay::CreateCommonUI(Canvas& canvas, SimpleMath::Vector3& targetPos)

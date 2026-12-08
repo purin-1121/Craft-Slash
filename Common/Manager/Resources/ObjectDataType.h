@@ -3,6 +3,7 @@
 // Pythonによる自動生成ファイル。直接編集しないこと。
 
 class BossAttack;
+class BossMove;
 class BreakableObject;
 class Bullet;
 class Enemy;
@@ -16,6 +17,12 @@ template<>
 struct ObjectDataType<BossAttack>
 {
     using Type = BossAttackData;
+};
+
+template<>
+struct ObjectDataType<BossMove>
+{
+    using Type = BossMoveData;
 };
 
 template<>

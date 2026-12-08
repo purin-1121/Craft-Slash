@@ -1,0 +1,26 @@
+[
+  {
+    "name": "BossA",
+    "turn": {
+      "angularSpeedDegreesPerSecond": 180.0,
+      "finishAngleDegrees": 10.0,
+      "maxDurationSeconds": 1.2
+    },
+    "retreat": {
+      "distance": 1.5,
+      "durationSeconds": 0.6,
+      "cooldownSeconds": 2.5
+    },
+    "strafe": {
+      "speed": 1.5,
+      "durationSeconds": 0.8,
+      "preferredDistance": 2.0,
+      "cooldownSeconds": 1.5
+    },
+    "rest": {
+      "durationSeconds": 1.0,
+      "fatigueRecoveryPerSecond": 0.4,
+      "cooldownSeconds": 4.0
+    }
+  }
+]

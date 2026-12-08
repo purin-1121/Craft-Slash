@@ -19,6 +19,7 @@
 #include "Game/GamePlay/State/PlayerState/PlayerIdle.h"
 #include "Game/GamePlay/State/PlayerState/PlayerWolk.h"
 #include "Game/GamePlay/State/PlayerState/PlayerJump.h"
+#include "Game/GamePlay/State/PlayerState/PlayerRoll.h"
 #include "Game/GamePlay/State/PlayerState/PlayerAttack.h"
 
 
@@ -54,12 +55,13 @@ public:
 	void SetHold(bool is) { m_holding = is; }
 	bool Holding() { return m_holding; }
 	bool NoneEmptySlot(ItemMask mask);
-
+	Collider* GetBody() { return body; }
 
 	// ------ Add ------ //
 
 	// ------ Set ------ //
 	void SetJumped(bool jump) { m_isJump = jump; }
+	void SetBody(Collider* b) { body = b; }
 
 	// ------ Other ------ //
 	void ProcessAttack(); // 攻撃判定の設定

@@ -34,12 +34,12 @@ public:
 	virtual ~GameObject();
 
 	// ------ 基本関数 ------ //
-	virtual void Initialize(const GameContext& gameContext) = 0;
-	virtual void Update(float elapsedTime, const GameContext& gameContext, Camera& camera)  = 0;
-	virtual void Render(const GameContext& gameContext, SimpleMath::Matrix view)  = 0;
-	virtual void RenderText()  = 0;
+	virtual void Initialize(const GameContext& gameContext) {};
+	virtual void Update(float elapsedTime, const GameContext& gameContext, Camera& camera) {};
+	virtual void Render(const GameContext& gameContext, SimpleMath::Matrix view) {};
+	virtual void RenderText() {};
 	virtual void RenderBounding(const GameContext& gameContext, SimpleMath::Matrix view);
-	virtual void Finalize()  = 0;
+	virtual void Finalize() {};
 
 	// ------ Get ------ //
 	inline GameObject* GetParent() { return m_parent; };
@@ -74,7 +74,7 @@ public:
 		dir.Normalize();
 		return dir;
 	}
-	virtual bool IsActive() = 0;
+	virtual bool IsActive() { return true; };
 
 	// ------ Set ------ //
 	inline void SetParent(GameObject* parent) { m_parent = parent; };

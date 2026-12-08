@@ -161,9 +161,6 @@
     <Filter Include="Source Files">
       <UniqueIdentifier>{0F3A5347-FC47-4186-91ED-14BB4E754B23}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{1A4A9BB0-54C1-4362-B564-51E66E6D433C}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Resources\Models">
       <UniqueIdentifier>{1CE2A0DB-17A6-4530-AB89-974CF4CA9942}</UniqueIdentifier>
     </Filter>
@@ -294,9 +291,6 @@
     </ClInclude>
     <ClInclude Include="Common\Manager\InputManager.h">
       <Filter>Common\Manager</Filter>
-    </ClInclude>
-    <ClInclude Include="Tools\Animation\Animation.h">
-      <Filter>Tools\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Game\GamePlay\Weapon\MeleeWeapon.h">
       <Filter>Game\GamePlay\Weapon</Filter>
@@ -614,6 +608,12 @@
     <ClInclude Include="Common\UI\List\Cell\TableCell.h" />
     <ClInclude Include="Game\GamePlay\Data\ProductData.h" />
     <ClInclude Include="Game\GamePlay\Actor\BuffData.h" />
+    <ClInclude Include="HitStop.h" />
+    <ClInclude Include="Game\GamePlay\State\PlayerState\PlayerRoll.h" />
+    <ClInclude Include="Game\GamePlay\State\Boss\BossBrain.h" />
+    <ClInclude Include="Game\GamePlay\State\Boss\BossMove.h" />
+    <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
+    <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -687,9 +687,6 @@
     </ClCompile>
     <ClCompile Include="Common\Manager\InputManager.cpp">
       <Filter>Common\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="Tools\Animation\Animation.cpp">
-      <Filter>Tools\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Common\Manager\Resources\ResourceManager.cpp">
       <Filter>Common\Manager</Filter>
@@ -926,6 +923,9 @@
     <ClCompile Include="Game\GamePlay\Gimmicks\Shop.cpp" />
     <ClCompile Include="Lib\CameraManager.cpp" />
     <ClCompile Include="Common\UI\List\List.cpp" />
+    <ClCompile Include="Game\GamePlay\State\PlayerState\PlayerRoll.cpp" />
+    <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
+    <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="directx.ico">
@@ -945,9 +945,6 @@
   <ItemGroup>
     <None Include="Resources\CSV\Map.csv">
       <Filter>Resources\CSV</Filter>
-    </None>
-    <None Include="packages.config">
-      <Filter>Resource Files</Filter>
     </None>
     <None Include="Tools\GenerateDataPath.py">
       <Filter>Tools</Filter>
@@ -1023,6 +1020,9 @@
     </None>
     <None Include="Resources\Jsons\ShopData.json" />
     <None Include="Resources\Jsons\ProductData.json" />
+    <None Include="packages.config" />
+    <None Include="Resources\Jsons\BossAlgorithmData.json" />
+    <None Include="Resources\Jsons\BossMoveData.json" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\Shaders\HitEffectPSShader.hlsl">

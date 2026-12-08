@@ -53,24 +53,6 @@ void PrintNodeHierarchy(const aiNode* node, int depth = 0)
 	}
 }
 
-
-
-struct ModelData
-{
-	// モデル
-	std::unique_ptr<DirectX::Model> model;
-	// モデルインスタンス
-	DirectX::Model* modelInstance;
-	// SDKアニメーション
-	std::unique_ptr<DX::AnimationSDKMESH> animation;
-	// スケルトン
-	std::unique_ptr<DirectX::ModelBone::TransformArray> pBone;
-	// アニメーションスケルトン
-	std::unique_ptr<DirectX::ModelBone::TransformArray> animeBone;
-	// アニメーション時間
-	float animTime;
-};
-
 inline void TestFBXLoad()
 {
 	Assimp::Importer importer;

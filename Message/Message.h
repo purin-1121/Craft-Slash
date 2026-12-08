@@ -32,10 +32,11 @@ public:
 		EDIT,					// エディット
 		INVENTRY,				// インベントリ
 		CHANGE_GAME_STATE,		// ゲームモード変更
+		FAIL,					// 失敗
 		RENDMODE,				// 描画モード	
 		BOSSDEFEATED,			// ボス撃破
-		FAIL,					// 失敗
 		INPUT_START,			// 入力開始
+		HIT_STOP,				// ヒットストップ
 		RELOAD,					// データ再読み込み
 		SET_SPAWN_AREA,			// 敵の出現エリア設置
 		SAVE_SPAWN_AREA,		// 敵の出現エリア設置
@@ -55,6 +56,7 @@ public:
 		MOVELEFT,				// 右移動
 		MOVERIGHT,				// 左移動
 		JUMP,					// ジャンプ
+		ROLL,					// 回避
 		ATTACK,					// 攻撃
 		OPEN,					// 開く
 		BUTTONINVOKE,			// ボタン実行

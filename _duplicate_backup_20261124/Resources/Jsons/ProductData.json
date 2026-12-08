@@ -1,0 +1,53 @@
+[
+  {
+    "Comment": [
+      "string : name",
+      "ItemMask : itemID",
+      "string : samplePath",
+      "int : price",
+      "int : premium"
+    ]
+  },
+  {
+    "name": "Wood",
+    "itemID": 1,
+    "samplePath": "none",
+    "price": 1,
+    "premium": 0
+  },
+  {
+    "name": "Meat",
+    "itemID": 2,
+    "samplePath": "none",
+    "price": 3,
+    "premium": 0
+  },
+  {
+    "name": "Coal",
+    "itemID": 4,
+    "samplePath": "none",
+    "price": 20,
+    "premium": 0
+  },
+  {
+    "name": "Stone",
+    "itemID": 8,
+    "samplePath": "none",
+    "price": 10,
+    "premium": 0
+  },
+  {
+    "name": "Bone",
+    "itemID": 16,
+    "samplePath": "none",
+    "price": 5,
+    "premium": 0
+  },
+  {
+    "name": "Leather",
+    "itemID": 32,
+    "samplePath": "none",
+    "price": 100,
+    "premium": 0
+  }
+]

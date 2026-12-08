@@ -98,6 +98,9 @@ bool PlayerWolk::OnInputAccept(Message::InputEvent input)
 	case Message::InputEvent::JUMP:
 		m_owner->GetStateMachine().RequestChangeState<PlayerJump>();
 		break;
+	case Message::InputEvent::ROLL:
+		m_owner->GetStateMachine().RequestChangeState<PlayerRoll>();
+		break;
 	case Message::InputEvent::ATTACK:
 		m_owner->GetStateMachine().RequestChangeState<PlayerAttack>();
 		break;

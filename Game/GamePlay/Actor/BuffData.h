@@ -1,5 +1,10 @@
 ﻿#pragma once
 
+namespace Ailment
+{
+	static constexpr uint16_t Burn = 1 << 0;
+}
+
 enum class StatesEffectType
 {
 	Power, 

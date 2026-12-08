@@ -1,0 +1,474 @@
+[
+  {
+    "Relative": "Common\\Collider\\CollisionManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Collider\\CollisionMatrix.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Collider\\CollisionResolver.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Collider\\CollisionResolver.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Collider\\Octree.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Collider\\RayCast.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\DeviceResources.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\DeviceResources.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\Draw.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\ShaderManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\ShaderManager.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\ShadowRenderer.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Draw\\ShadowRenderer.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\SkyBox.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\SkyManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Draw\\SkyManager.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\GameDataTypes.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\DataManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\ImageManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\JsonDataManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\ResourceManager.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\ResourceManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\SoundManager.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\Resources\\SoundManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Manager\\StorageManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Manager\\StorageManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Model\\Animator.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Model\\CpuSkinnedRenderer.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Model\\GpuSkinnedVertex.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Model\\ModelResource.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Model\\ModelResource.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\Model\\ObjectManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Model\\ObjectManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\PhysicsUtility.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\ReadData.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Scene\\Scene.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\Scene\\Scene.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\StepTimer.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Common\\UI\\Bar\\Bar.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Bar\\Slider.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Button\\Button.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Button\\FunctionButton.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Button\\InputField.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Common\\UIHelper.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Common\\UI\\Common\\UIObject.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Croutine\\Croutine.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\Game.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\Game.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Actor\\ActorData.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Blocks\\Chest.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Blocks\\Drop.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Blocks\\Drop.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Blocks\\Earth.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Blocks\\Goal.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Data\\BreakableObjectData.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Data\\BulletData.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Data\\SpawnAreaData.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Data\\WeaponRecipe.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Enemy\\EnemyManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Enemy\\EnemyManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Enemy\\SpawnArea.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Enemy\\SpawnManager.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Factory\\DropFactory.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Factory\\EnemyStateFactory.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Factory\\EnemyStateFactory.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Factory\\ObjectFactory.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\GameObject\\BreakableObject.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\GameObject\\GameObjectManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\GameObject\\GameObjectManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\GamePlay.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Item\\DropData.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Item\\InventryMenu.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Item\\ItemData.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Maps\\EditManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Actor\\StunState.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Actor\\StunState.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Boss\\BossAttack.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Boss\\BossAttack\\BossAttackBase.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Boss\\BossAttack\\BossAttackBase.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Boss\\BossAttack\\ChargeAttack.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\Boss\\BossState.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyChase.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyDefeated.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyIdle.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyIdle.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyState.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\EnemyCommon\\EnemyState.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\PlayerState\\PlayerAttack.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\PlayerState\\PlayerIdle.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\PlayerState\\PlayerState.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\State.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\StateHashTag.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\State\\StateMichine.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Weapon\\Bullet\\BulletManager.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Weapon\\EvolutionManager.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Weapon\\EvolutionManager.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Game\\GamePlay\\Weapon\\WeaponManager.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\Result\\Result.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\Select\\Select.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Game\\Title\\Title.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "InterFace\\IDamageDealer.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "InterFace\\IEventObserver.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "InterFace\\IGameObjectState.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "InterFace\\IInputObserver.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Lib\\Camera.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Lib\\EditCamera.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Lib\\Random.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Message\\AnnouncementManager.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Message\\InputGroup.cpp",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Message\\Message.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "Message\\Messenger.h",
+    "Source": "CP932"
+  },
+  {
+    "Relative": "pch.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\Animation\\Animation.cpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\Animation\\Animation.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\GameContext.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\JsonConverter.h",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\nlohmann\\json_fwd.hpp",
+    "Source": "UTF8"
+  },
+  {
+    "Relative": "Tools\\TextConverter.h",
+    "Source": "UTF8"
+  }
+]

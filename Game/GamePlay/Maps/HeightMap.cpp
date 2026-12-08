@@ -55,6 +55,7 @@ HeightMap::HeightMap(float size)
     , m_chunkCountZ{}
     , m_chunkOffsetX{}
     , m_chunkOffsetZ{}
+    , m_stageBoundary{SimpleMath::Vector3::Zero, SimpleMath::Vector3::Zero, GameState::Normal}
 {
 
 }
@@ -90,6 +91,41 @@ void HeightMap::Initialize(const GameContext& gameContext)
     InitializeChunks();
     // チャンクキャッシュの更新
     UpdateChunkCaches();
+
+    // ---- 世界の壁を作成 ---- //
+    // チャンクの四隅の座標を取得
+
+    const auto half = GetCenterOffset();
+    SimpleMath::Vector2 leftUp    = { -half.x,  half.y };
+    SimpleMath::Vector2 leftDown  = { -half.x, -half.y };
+    SimpleMath::Vector2 rightUp   = {  half.x,  half.y };
+    SimpleMath::Vector2 rightDown = {  half.x, -half.y };
+
+    SimpleMath::Vector3 pos[] = {
+        {rightDown.x, 0.0, rightDown.y},        // 右壁
+        {leftDown.x - 1.0f, 0.0, leftDown.y},   // 左壁
+        {leftUp.x, 0.0, leftUp.y},              // 前 壁
+        {leftDown.x, 0.0, leftDown.y - 1.0f},   // 後ろ壁
+    };
+    SimpleMath::Vector3 size[] =
+    {
+        { 1.0f, 50.0f, rightUp.y - rightDown.y } ,
+        { 1.0f, 50.0f, leftUp.y - leftDown.y }   ,
+        { rightUp.x - leftUp.x, 50.0f, 1.0f }    ,
+        { rightDown.x - leftDown.x, 50.0f, 1.0f },
+    };
+    
+    for (int i = 0; i < 4; i++)
+    {
+        auto wall = m_stageBoundary.AddCollider<BoxCollider>(pos[i], size[i], false);
+        wall->SetLayer(ColliderLayer::WorldWall);
+        wall->SetStatic(true);
+        wall->SetPosOffset(pos[i]);
+    }
+
+    m_stageBoundary.Initialize(gameContext);
+    m_stageBoundary.SetKinematic(false);
+
 }
 
 void HeightMap::Render(const GameContext& gameContext, SimpleMath::Matrix view)

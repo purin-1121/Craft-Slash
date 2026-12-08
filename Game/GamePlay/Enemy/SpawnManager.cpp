@@ -15,8 +15,8 @@ SpawnManager::~SpawnManager()
 
 void SpawnManager::Initialize()
 {
-	LoadArea();
 	m_areas.reserve(100);
+	LoadArea();
 	for (auto& s : m_areas)
 	{
 		s->Initialize();
@@ -107,7 +107,7 @@ void SpawnManager::LoadArea()
 				// コメントの場合は次へ
 				if (j.contains("Comment")) continue;
 
-				SimpleMath::Vector3 pos;
+				SimpleMath::Vector3 pos{};
 				if (j.is_object())
 				{
 					if (j["pos"].is_array())

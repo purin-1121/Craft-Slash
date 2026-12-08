@@ -109,7 +109,6 @@ namespace DX
 #include "GeometricPrimitive.h"
 #include "Model.h"
 #include "DDSTextureLoader.h"
-#include "Tools/Animation/Animation.h"
 
 // DirectXTK_Unitilites
 //#include "DirectXTK_Utilities/DebugDraw.h"

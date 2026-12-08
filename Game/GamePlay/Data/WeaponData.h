@@ -27,18 +27,18 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
 
 // 武器の基本情報
 struct WeaponData {
-    std::string name = "Unknown";
-    AttackType attackType = AttackType::Melee;
-    std::string bulletName = "None";
-    float coolTime = 1.0f;
-    float power = 5.0f;
-    float knockBack = 1.0f;
-    int durability = 10;
-    bool isHoldInputEnabled = false;
+    std::string name = "Unknown";               // 武器の名前
+    AttackType attackType = AttackType::Melee;  // 打撃か射撃か
+    std::string bulletName = "None";            // 弾丸の種類
+    float coolTime = 1.0f;                      // 攻撃のクールタイム
+    float power = 5.0f;                         // 攻撃力
+    float knockBack = 1.0f;                     // ノックバック力
+    int durability = 10;                        // 重さ
+    bool isHoldInputEnabled = false;            // 押し続けた状態で反応するか
     
-    std::string modelName = "Sword";
-    std::vector<ColliderData> colliders{};
-
+    std::string modelName = "Sword";            // モデルの名前
+    std::vector<ColliderData> colliders{};      // 武器の判定
+        
     // 持ち手の位置と回転オフセット
     std::unordered_map<std::string, Transform> offsets{};
 };

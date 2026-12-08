@@ -9,6 +9,7 @@
 #include "Common/Draw/ShadowRenderer.h"
 #include "Lib/CameraManager.h"
 
+
 using namespace DirectX;
 
 
@@ -64,14 +65,15 @@ void Player::Initialize(const GameContext& gameContext)
 
 void Player::Update(float elapsedTime, const GameContext& gameContext, Camera& camera)
 {
+	// ステート後のIDを設定
+	m_idAfterStun = StateID::Idle;
+
 	// Actorの更新
 	m_cameraForword = SimpleMath::Vector3::TransformNormal(
 		SimpleMath::Vector3(0.0f, 0.0f, -1.0f), camera.GetCameraView().Invert());
 	m_cameraForword.Normalize();
 
 	Actor::Update(elapsedTime, gameContext, camera);
-
-	
 
 	if(m_currentWeapon != nullptr)
 		m_weapons->Update(elapsedTime, gameContext, camera);
@@ -315,6 +317,7 @@ bool Player::OnInputAccept(Message::InputEvent input)
 	case Message::InputEvent::MOVELEFT:
 	case Message::InputEvent::MOVERIGHT:
 	case Message::InputEvent::ATTACK:
+	case Message::InputEvent::ROLL:
 		m_stateMachine.OnInputAccept(input);
 		break;
 	case Message::InputEvent::JUMP:
@@ -353,6 +356,7 @@ void Player::CreateState()
 	m_stateMachine.RegisterState<PlayerIdle>(std::make_unique<PlayerIdle>(this), StateID::Idle);
 	m_stateMachine.RegisterState<PlayerWolk>(std::make_unique<PlayerWolk>(this), StateID::Walk);
 	m_stateMachine.RegisterState<PlayerJump>(std::make_unique<PlayerJump>(this), StateID::Jump);
+	m_stateMachine.RegisterState<PlayerRoll>(std::make_unique<PlayerRoll>(this), StateID::Roll);
 	m_stateMachine.RegisterState<PlayerAttack>(std::make_unique<PlayerAttack>(this), StateID::Attack);
 	m_stateMachine.RegisterState<Stun>(std::make_unique<Stun>(this), StateID::Stun);
 

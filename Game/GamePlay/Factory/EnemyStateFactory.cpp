@@ -11,6 +11,8 @@
 #include "Game/GamePlay/State/Boss/BossChase.h"
 #include "Game/GamePlay/State/Boss/BossAttack.h"
 #include "Game/GamePlay/State/Boss/BossNotice.h"
+#include "Game/GamePlay/State/Boss/BossBrain.h"
+#include "Game/GamePlay/State/Boss/BossMove.h"
 #include "Game/GamePlay/State/Boss/BossDefeated.h"
 
 std::unique_ptr<EnemyStateFactory> EnemyStateFactory::s_EnemyStateFactory = nullptr;
@@ -114,6 +116,10 @@ std::unique_ptr<IGameObjectState> EnemyStateFactory::GetEnemyState(
             return std::make_unique<BossDefeated>(owner);
         case StateID::Notice:
             return std::make_unique<BossNotice>(owner);
+        case StateID::Brain:
+            return std::make_unique<BossBrain>(owner);
+        case StateID::Move:
+            return std::make_unique<BossMove>(owner);
         }
     }
 

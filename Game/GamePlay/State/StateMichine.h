@@ -37,6 +37,7 @@ public:
     template<typename pTState>
     void RegisterState(std::unique_ptr<pTState> pState, StateID id)
     {
+        pState->m_stateID = id;
         m_stateIDMap[id] = pState.get();
         m_states[typeid(*pState)] = std::move(pState);
     }
@@ -118,9 +119,9 @@ public:
         if (!m_currentState) return false;
         return typeid(*m_currentState) == typeid(TState);
     }
-    bool IsState(StateID id) {
+    bool IsState(StateID id) const {
         if (!m_currentState) return false;
-        return typeid(*m_currentState) == typeid(m_stateIDMap[id]);
+        return m_currentState->GetStateID() == id;
     }
 
     // ステートの取得
@@ -132,18 +133,9 @@ public:
 
     // ステートIDの取得
     template<typename TState>
-    const StateID& GetID(TState* state)
+    StateID GetID(const TState* state) const
     {
-        StateID id = StateID::Idle;
-        for (auto& data : m_stateIDMap)
-        {
-            if (data.second == state)
-            {
-                return data.first;
-            }
-        }
-
-        return StateID::Idle;
+        return state ? state->GetStateID() : StateID::Null;
     }
 
     IGameObjectState* GetCurrentState() { return m_currentState; }

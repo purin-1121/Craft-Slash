@@ -74,7 +74,8 @@ void InputManager::Update(const Keyboard::KeyboardStateTracker& buttonTracker, c
 		{state.A,										Event::MOVELEFT},		// 左移動
 		{state.S,										Event::MOVEDOWN},		// 後退
 		{state.D,										Event::MOVERIGHT},		// 右移動
-		{state.Space,									Event::JUMP},			// ジャンプ
+		{state.LeftShift,								Event::JUMP},			// ジャンプ
+		{state.Space,									Event::ROLL},			// ジャンプ
 		{buttonTracker.pressed.Escape,					Event::PAUSE},			// ポーズメニュー
 		{buttonTracker.pressed.E,						Event::EDIT},			// エディットモード
 		{buttonTracker.pressed.I,						Event::INVENTRY},		// インベントリメニュー

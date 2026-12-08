@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "BossNotice.h"
 #include "BossChase.h"
+#include "BossBrain.h"
 #include "Game/GamePlay/Enemy/Enemy.h"
 #include "Game/GamePlay/Actor/Player.h"
 #include "Message/AnnouncementManager.h"
@@ -84,7 +85,7 @@ void BossNotice::Update([[maybe_unused]] const GameContext& gameContext, float e
     else
     {
         // 振り向き完了！待機状態へ
-        m_owner->GetStateMachine().RequestChangeState<BossChase>();
+        m_owner->GetStateMachine().RequestChangeState<BossBrain>();
     }
 }
 
@@ -96,4 +97,5 @@ void BossNotice::Render(const GameContext& gameContext, const SimpleMath::Matrix
 
 void BossNotice::Exit()
 {
+	m_owner->SetBeforID(StateID::Notice);
 }

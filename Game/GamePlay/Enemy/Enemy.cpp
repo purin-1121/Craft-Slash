@@ -4,6 +4,8 @@
 #include "Enemy.h"
 #include "Message/AnnouncementManager.h"
 #include "Lib/Camera.h"
+#include "Lib/CameraManager.h"
+#include "Croutine/Croutine.h"
 #include "Game/GamePlay/State/EnemyCommon/EnemyAttack.h"
 #include "Game/GamePlay/State/EnemyCommon/EnemyChase.h"
 #include "Game/GamePlay/State/EnemyCommon/EnemyNotice.h"
@@ -226,6 +228,12 @@ void Enemy::OnTriggerEnter(Collider* mine, Collider* other, GameObject* otherObj
         // ダメージ処理
         int damage = dynamic_cast<IDamageDealer*>(otherObj)->GetDamage();
         int d = m_buffManager.Calculate(m_myData->defense, StatesEffectType::Defence);
+        // ヒットストップ
+        int hitStop = 3;
+        EventBus::GetInstance()->Publish(Message::EventID::HIT_STOP, &hitStop);
+        // 揺れ
+        int shakeCount = hitStop * 2;
+        CameraManager::GetInstance().StartEffect<CameraEffect::Shake>(shakeCount, 0.2f, 0.03f);
         m_hp -= damage / d;
         if (m_hp <= 0)
         {
@@ -287,5 +295,34 @@ void Enemy::Update(float elapsedTime, const GameContext& gameContext, Camera& ca
         if (!m_appliedStateIDs.empty())
             m_stateMachine.RequestChangeState(m_appliedStateIDs.front());
     }
+
+    m_considerations[(int)Consideration::Hungry] = 0.5f;
+    m_considerations[(int)Consideration::Fatigue] = 0.2f;
+    m_considerations[(int)Consideration::Threat] = 0.5f;
+    // プレイヤーとの距離
+    auto dis = (m_targetPlayer->GetPosition() - GetPosition());
+    m_considerations[(int)Consideration::Distance] = dis.Length();
+    // プレイヤーとの角度
+    auto forward = GetForward();
+    dis.y = 0.0f;
+    forward.y = 0.0f;
+    if (dis.LengthSquared() > 0.000001f &&
+        forward.LengthSquared() > 0.000001f)
+    {
+        dis.Normalize();
+        forward.Normalize();
+        m_considerations[(int)Consideration::Angle] = dis.Dot(forward);
+    }
+    else
+    {
+        m_considerations[(int)Consideration::Angle] = 1.0f;
+    }
+    m_considerations[(int)Consideration::PlayerIsAttack] = m_targetPlayer->IsAttacking();
+
+    m_moveCooldown = std::max(0.0f, m_moveCooldown - elapsedTime);
     Actor::Update(elapsedTime, gameContext, camera);
+
+    // A pending move is only valid while Brain is requesting the transition.
+    if (!m_stateMachine.IsState(StateID::Brain))
+        TrashMoveRequest();
 }

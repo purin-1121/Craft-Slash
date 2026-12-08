@@ -11,9 +11,12 @@ enum class StateID
     Run,
     Jump,
     Chase,
+    Roll,
     Attack,
     Defeat,
     Notice,
+    Brain,
+    Move,
 };
 
 NLOHMANN_JSON_SERIALIZE_ENUM(StateID, {
@@ -25,5 +28,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(StateID, {
     {StateID::Notice, "Notice"},
     {StateID::Attack, "Attack"},
     {StateID::Defeat, "Defeat"},
+    {StateID::Brain, "Brain"},
+    {StateID::Move,  "Move"},
     })
 

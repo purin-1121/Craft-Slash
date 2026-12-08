@@ -94,7 +94,8 @@ void GameObjectManager::Update(float elapsedTime, const GameContext& gameContext
     m_spawnAreaManager.Update(elapsedTime, gameContext, camera);
     m_itemManager->Update(elapsedTime, m_player->GetPosition(), gameContext, camera, currentMask);
 
-
+    // 重力と速度で移動した後の座標で、コライダーと地形の衝突を解決する
+    PhysicsUtility::GetInstance()->PhysicsUpdate();
     CollisionManager::GetInstance()->ColliderCheck();
 
     // 動的オブジェクトを取得
@@ -109,8 +110,8 @@ void GameObjectManager::Update(float elapsedTime, const GameContext& gameContext
         //    continue;
         // 滑るかどうか
         bool slide = m_worldHeightMap.IsSlide(p.x, p.z);
-        // 頂点の下にいたら
-        if (p.y < height)
+        // 床と同じ高さでも、上昇中でなければ接地を維持する
+        if (p.y < height || (p.y == height && object->GetVelocity().y <= 0.0f))
         {
             // 滑るなら
             if (slide)
@@ -127,6 +128,9 @@ void GameObjectManager::Update(float elapsedTime, const GameContext& gameContext
             {
                 // 滑らない床なら、強制的にY座標を合わせる
                 p.y = std::max(p.y, height);
+                // 着地したら落下速度だけを止め、ジャンプの上昇速度は残す
+                if (object->GetVelocity().y < 0.0f)
+                    object->SetVelocity_Y(0.0f);
             }
             // 滑らない状態の時設置判定
             object->Flying(GroundState::Ground);

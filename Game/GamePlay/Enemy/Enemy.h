@@ -16,6 +16,7 @@
 #include "Game/GamePlay/Item/DropData.h"
 #include "Game/GamePlay/Gimmicks/Drop.h"
 #include "Game/GamePlay/Data/EnemyData.h"
+#include "Game/GamePlay/Data/BossAlgorithmData.h"
 #include "Game/GamePlay/State/EnemyCommon/EnemyIdle.h"
 #include "InterFace/IDamageDealer.h"
 
@@ -30,6 +31,14 @@ enum class EnemyType : char
 {
 	Slime,
 	Boss,
+};
+
+struct MoveRequest
+{
+	SimpleMath::Vector3 direction; // 正規化した水平移動方向
+	float distance;                // 移動距離
+	float duration;                // 秒
+	float cooldownSeconds = 0.0f;
 };
 
 class Enemy : public Actor, public Drop, public IDamageDealer
@@ -72,6 +81,19 @@ public:
 	BuffManager& GetBuffManager() { return m_buffManager; }
 	// 使用している武器を消去
 	void DisposeWeapon();
+	// 直前の行動を取得
+	const std::array<float, (int)Consideration::All>&GetConsiderations() const{return m_considerations;}	
+	StateID& GetBeforID() { return m_beforStateID; }
+	// 直前の行動を設定
+	void SetBeforID(StateID id) { m_beforStateID = id; }
+	// 移動リクエスト
+	void RequestMove(const MoveRequest& request) { m_pendingMove = request; }
+	// リクエストを破棄
+	void TrashMoveRequest() { m_pendingMove.reset(); }
+	// リクエスト内容を取得
+	std::optional<MoveRequest> GetPendingMove() const { return m_pendingMove; }
+	bool IsMoveReady() const { return m_moveCooldown <= 0.0f; }
+	void StartMoveCooldown(float seconds) { m_moveCooldown = seconds; }
 
 	// ---- 武器関連 ---- //
 	IWeapon& GetWeapon() { return *m_weapons->GetCurrentWeapon(); }
@@ -97,10 +119,14 @@ private:
 	const EnemyData* m_myData;
 	const std::string m_idleAnimationName;
 
+	std::optional<MoveRequest> m_pendingMove;
+	float m_moveCooldown = 0.0f;
+
 	// ---- ステート管理 ---- //
-	// 移動
-	// ジャンプ
-	// 攻撃
+	// 直前選んだ行動
+	StateID m_beforStateID;
+	// 項目の数値
+    std::array<float, (int)Consideration::All> m_considerations;
 
 	// ---- 当たり判定 ---- //
 	std::vector<Collider*> bodys;

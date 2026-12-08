@@ -1,4 +1,4 @@
-﻿[
+[
   {
     "Comment": [
       "id : string",
@@ -148,7 +148,9 @@
       "Notice",
       "Chase",
       "Defeat",
-      "Stun"
+      "Stun",
+      "Brain",
+      "Move"
     ]
   }
 ]

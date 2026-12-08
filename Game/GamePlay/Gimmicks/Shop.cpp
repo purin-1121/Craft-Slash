@@ -246,6 +246,7 @@ Shop::Shop(const SimpleMath::Vector3& pos, const ShopData& data)
     ApplyData();
 	// データが更新されたときにコライダーも更新する
     m_reloadSubscription = JsonDataManager<ShopData>::GetInstance().SubscribeReload([this] { ApplyData(); });
+	SetKinematic(false);
 }
 
 void Shop::ApplyData()

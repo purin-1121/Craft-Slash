@@ -63,6 +63,7 @@ enum class ColliderLayer
 	ChestBody,
 	PlayreAttack,
 	Breakble,
+	WorldWall,
 	All,
 };
 

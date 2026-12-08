@@ -213,7 +213,7 @@ private:
 
         // 通常更新で求めた、そのフレームの位置・回転に加える
         const auto basePos = m_targetCamera->GetEye();
-        const auto baseRot = m_oldRotation;
+        const auto baseRot = m_targetCamera->GetRotation();
 
         m_targetCamera->SetEffectPose(basePos + offset, baseRot);
 
@@ -230,7 +230,7 @@ private:
             // 適応
             auto w = target;
             target = vec;
-            pos = target;
+            pos = w;
             // 回数加算
             count++;
             // インターバルリセット

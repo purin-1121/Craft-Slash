@@ -178,6 +178,9 @@ private:
     // プレイヤーの座標(チャンク描画用)
     SimpleMath::Vector2 m_playerPos;
 
+    // 境界壁用オブジェクト
+    GameObject m_stageBoundary;
+
     std::vector<VertexPositionColor> m_editVertices;
     int  m_editPx = -1, m_editPz = -1, m_editRadius = -1;
     bool m_editDirty = true;   // SetHeight / SetGrid / SetGridSize / 読み込み時に true にする

@@ -9,6 +9,7 @@
 #include "Game\GamePlay\GameObject\GameObjectManager.h"
 #include "Item/InventryMenu.h"
 #include "Message/EventBus.h"
+#include "HitStop.h"
 
 
 
@@ -48,21 +49,14 @@ private:
 	static constexpr SimpleMath::Vector3 CANVAS_START_POS = SimpleMath::Vector3{ 0.0f, -DataManager::ScreenY, 0.0f };
 
 	// ---- イベントID ---- //
-	// ポーズ
-	SubsprictionID m_pauseSubscriptionID;
-	// エディット
-	SubsprictionID m_editSubscriptionID;
-	// 描画
-	SubsprictionID m_rendSubscriptionID;
-	// インベントリ
-	SubsprictionID m_inventrySubscriptionID;
-	// クリア
-	SubsprictionID m_clearSubscriptionID;
-	// 失敗
-	SubsprictionID m_failSubscriptionID;
-	// ステート変更
-	SubsprictionID m_changeStateID;
-
+	SubsprictionID m_pauseSubscriptionID;	// ポーズ
+	SubsprictionID m_editSubscriptionID;	// エディット
+	SubsprictionID m_rendSubscriptionID;	// 描画
+	SubsprictionID m_inventrySubscriptionID;// インベントリ
+	SubsprictionID m_clearSubscriptionID;	// クリア
+	SubsprictionID m_failSubscriptionID;	// 失敗
+	SubsprictionID m_changeStateID;			// ステート変更
+	SubsprictionID m_hitStopID;				// ヒットストップ
 
 	// ----- テキスト ----- //
 	// タイムテキスト
@@ -92,20 +86,18 @@ private:
 
 	// ポーズ中
 	bool m_isPause;
-
 	// 描画状態
 	RendState m_rendState;
-
 	// ゲーム状態
 	GameState m_gameState;
-
 	// インベントリ
 	std::unique_ptr<InventryMenu> m_inventryMenu;
-
 	// ゲームの速度倍率
 	float m_multiElapsed;
 	// フレーム速度
 	float m_elapsedTime;
+	// ヒットストップ
+	HitStop m_hitStop;
 
 	// ---- キャンバスの設定 ---- //
 	void CreateGamePlayCanvas();
