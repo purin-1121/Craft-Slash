@@ -2,6 +2,7 @@
 
 // Pythonによる自動生成ファイル。直接編集しないこと。
 
+#include "Game/GamePlay/Data/AnimationAttackData.h"
 #include "Game/GamePlay/Data/BossAlgorithmData.h"
 #include "Game/GamePlay/Data/BossAttackData.h"
 #include "Game/GamePlay/Data/BossMoveData.h"
@@ -15,6 +16,12 @@
 
 template<class T>
 struct JsonDataPath;
+
+template<>
+struct JsonDataPath<AnimationAttackData>
+{
+    static constexpr const char* value = "Resources/Jsons/AnimationAttackData.json";
+};
 
 template<>
 struct JsonDataPath<BossAlgorithmData>
@@ -76,6 +83,7 @@ struct JsonDataPath<WeaponData>
     static constexpr const char* value = "Resources/Jsons/WeaponData.json";
 };
 
+template struct JsonDataPath<AnimationAttackData>;
 template struct JsonDataPath<BossAlgorithmData>;
 template struct JsonDataPath<BossAttackData>;
 template struct JsonDataPath<BossMoveData>;

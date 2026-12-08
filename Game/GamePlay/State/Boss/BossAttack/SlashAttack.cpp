@@ -3,6 +3,9 @@
 #include "Game/GamePlay/Enemy/Enemy.h"
 #include "Game/GamePlay/Actor/Player.h"
 
+#include "Common/Manager/Resources/JsonDataManager.h"
+#include "Game/GamePlay/Data/AnimationAttackData.h"
+
 SlashAttack::SlashAttack(Enemy* owner)
 	: BossAttackBase(owner)
 {
@@ -40,6 +43,8 @@ void SlashAttack::Enter()
 
 void SlashAttack::Update([[maybe_unused]] const GameContext& gameContext, float elapsedTime)
 {
+
+
 	AddTime(elapsedTime);
 
 	if (GetTime() >= 1.5f)

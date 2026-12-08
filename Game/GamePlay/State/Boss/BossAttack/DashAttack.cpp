@@ -16,12 +16,15 @@ DashAttack::~DashAttack()
 
 void DashAttack::Enter()
 {
+	// 位置を止め
 	m_owner->SetVelocity(DirectX::SimpleMath::Vector3::Zero);
 	ResetFinished();
 	ResetTime();
 	m_isCharging = true;
+	// 攻撃の向きをプレイヤーの方向に設定
 	m_targetVec = SimpleMath::Vector3::Zero;
 	m_distance = SimpleMath::Vector3::Zero;
+	// アニメーションを再生
 	m_owner->PlayAnimation("Charge", false);
 	GameContext* g = nullptr;
 	m_owner->GetWeaponManager().ChangeWeapon("Dash", *g);

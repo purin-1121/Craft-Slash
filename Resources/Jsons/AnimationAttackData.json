@@ -1,0 +1,21 @@
+[
+  {
+    "Comment": {
+      "name:string": [
+        "attackStartRate : float",
+        "attackEndRate   : float"
+
+      ]
+    }
+  },
+  {
+    "name": "Sword",
+    "attackStartRate": 0.3,
+    "attackEndRate": 0.7
+  },
+  {
+    "name": "Rocket",
+    "attackStartRate": 0.0,
+    "attackEndRate": 1.0
+  }
+]

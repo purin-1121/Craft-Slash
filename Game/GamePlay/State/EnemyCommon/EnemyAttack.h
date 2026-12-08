@@ -20,5 +20,9 @@ public:
 
 	virtual bool CanChanged() override { return true; };
 
+private:
+
+	bool m_setValidAttack = false;	// 攻撃を有効化したか
+
 };
 

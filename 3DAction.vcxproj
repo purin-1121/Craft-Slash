@@ -204,6 +204,7 @@
       </SubType>
     </ClInclude>
     <ClInclude Include="Game\GamePlay\Actor\BuffData.h" />
+    <ClInclude Include="Game\GamePlay\Data\AnimationAttackData.h" />
     <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
     <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
     <ClInclude Include="Game\GamePlay\Data\ProductData.h" />
@@ -509,6 +510,7 @@
     <None Include="BombEffect.hlsli" />
     <None Include="packages.config" />
     <None Include="Resources\CSV\Map.csv" />
+    <None Include="Resources\Jsons\AnimationAttackData.json" />
     <None Include="Resources\Jsons\BossAlgorithmData.json" />
     <None Include="Resources\Jsons\BossMoveData.json" />
     <None Include="Resources\Jsons\ProductData.json" />

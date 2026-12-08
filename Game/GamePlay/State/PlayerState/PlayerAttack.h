@@ -29,5 +29,8 @@ public:
 
 	bool CanChanged() override;
 
+private:
+
+	bool m_setValidAttack = false;	// 攻撃を有効化したか
 };
 

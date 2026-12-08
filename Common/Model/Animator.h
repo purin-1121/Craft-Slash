@@ -34,6 +34,8 @@ public:
 
     // 再生速度変更
     void SetMultiplyer(float mult) { m_multiplier = mult; }
+    // 再生速度取得
+    float GetMultiplyer() { return m_multiplier; }
 
     bool GetModelSpaceTransform(
         const std::string& nodeName,

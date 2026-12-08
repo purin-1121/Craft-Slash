@@ -20,6 +20,7 @@ struct EnemyData
     float noticeTime = 0.0f;                        // 発見モーションをする時間
     int power = -10;                                // 攻撃力
     int defense = 1;                                // 防御力
+    bool useBossCollider = false;                   // このコライダーはボスが使うものか
     std::vector<ColliderData> colliders{};          // コライダー
     std::vector<StateID> stateIDs{StateID::Idle};   // この敵が使用するステート列挙型のリスト
 };

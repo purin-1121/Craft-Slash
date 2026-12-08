@@ -614,6 +614,7 @@
     <ClInclude Include="Game\GamePlay\State\Boss\BossMove.h" />
     <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
     <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
+    <ClInclude Include="Game\GamePlay\Data\AnimationAttackData.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -1023,6 +1024,7 @@
     <None Include="packages.config" />
     <None Include="Resources\Jsons\BossAlgorithmData.json" />
     <None Include="Resources\Jsons\BossMoveData.json" />
+    <None Include="Resources\Jsons\AnimationAttackData.json" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\Shaders\HitEffectPSShader.hlsl">

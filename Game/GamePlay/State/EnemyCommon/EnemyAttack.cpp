@@ -3,6 +3,8 @@
 #include "Game/GamePlay/Enemy/Enemy.h"
 #include "Game/GamePlay/Actor/Player.h"
 #include "EnemyChase.h"
+#include "Common/Manager/Resources/JsonDataManager.h"
+#include "Game/GamePlay/Data/AnimationAttackData.h"
 
 EnemyAttack::EnemyAttack(Enemy* owner)
 	: EnemyState(owner, "Attack")
@@ -27,7 +29,6 @@ void EnemyAttack::Enter()
 		m_owner->GetStateMachine().RequestChangeState<PlayerIdle>();
 
 	// ---- 武器の設定 ---- //
-	weapon.AttackOn(ColliderTag::EnemyAttack);				// タグを敵に
 	weapon.SetOffsetOfState("Attack");						// オフセットを変更
 	m_owner->SetBoneName("mixamorig6:RightHand");			// 武器の追従ボーンを変更
 	std::string attackName = weapon.GetName().data();		// 武器の名前取得
@@ -38,8 +39,33 @@ void EnemyAttack::Enter()
 	m_owner->SetAfterID(StateID::Chase);					
 }
 
-void EnemyAttack::Update(const GameContext& gameContext, [[maybe_unused]] float elapsedTime)
+void EnemyAttack::Update(const GameContext& gameContext, float elapsedTime)
 {
+	// ステートマシーン
+	auto& state = m_owner->GetStateMachine();
+	// アニメーター
+	auto& animator = m_owner->GetAnimator();
+
+	// アニメーションの攻撃データをもとにコライダーのオンオフを切り替える
+	auto* attackAnimationData = JsonDataManager<AnimationAttackData>::GetInstance().GetData(m_owner->GetWeapon().GetName().data());
+	if (attackAnimationData)
+	{
+		if (m_setValidAttack && 
+			animator.GetDurationSeconds() * attackAnimationData->attackStartRate 
+			< state.GetTimer() / animator.GetMultiplyer())
+		{
+			m_owner->GetWeapon().AttackOn(ColliderTag::EnemyAttack);
+			m_setValidAttack = true;
+		}
+		else if(animator.GetDurationSeconds() * attackAnimationData->attackEndRate < 
+			state.GetTimer() / animator.GetMultiplyer())
+		{
+			m_owner->AttackOff();
+		}
+	}
+
+	state.AddTimer(elapsedTime);
+
 	gameContext;
 	// 攻撃持続時間以上だったら
 	if (m_owner->GetAnimator().IsEnd())
@@ -63,4 +89,5 @@ void EnemyAttack::Render(const GameContext& gameContext, const SimpleMath::Matri
 void EnemyAttack::Exit()
 {
 	m_owner->AttackOff();
+	m_setValidAttack = false;
 }

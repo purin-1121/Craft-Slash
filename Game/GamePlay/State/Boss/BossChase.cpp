@@ -76,7 +76,8 @@ void BossChase::Update(const GameContext& gameContext, float elapsedTime)
 
 		// 垂直方向の力をカット（水平移動のみにする）
 		newVel.y = 0.0f;
-		m_owner->SetVelocity(newVel);
+		m_owner->SetVelocity_X(newVel.x);
+		m_owner->SetVelocity_Z(newVel.z);
 	}
 	// 攻撃範囲内に入ったら攻撃処理へ
 	else
