@@ -332,8 +332,9 @@ void CylinderCollider::Clear()
 
 void CylinderCollider::Draw([[maybe_unused]] XMVECTORF32 color)
 {
-    SimpleMath::Vector3 bottom = GetBottom() + m_offset;
-    SimpleMath::Vector3 top = GetTop() + m_offset;
+    // コライダー更新時に位置オフセットを適用済みなので、判定と同じ端点を描画する。
+    SimpleMath::Vector3 bottom = GetBottom();
+    SimpleMath::Vector3 top = GetTop();
 
     const int segments = 16;
     Draw::GetInstance().DrawCylinder(segments, r, bottom, top, Colors::White);

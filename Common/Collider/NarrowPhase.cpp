@@ -487,14 +487,24 @@ CollisionInfo NarrowPhase::IsColliding(CapsuleCollider& capsule, BoxCollider& bo
 
 CollisionInfo NarrowPhase::IsColliding(CylinderCollider& cylinder, BoxCollider& box)
 {
+	// シリンダーのY軸の端点と軸ベクトル、半径を取得
     SimpleMath::Vector3 bottom = cylinder.GetBottom();
     SimpleMath::Vector3 top = cylinder.GetTop();
     SimpleMath::Vector3 axis = cylinder.GetAxis();
     float radius = cylinder.GetRadius();
 
+	// ボックスの最小座標と最大座標を取得
     SimpleMath::Vector3 boxMin = box.GetPos();
     SimpleMath::Vector3 boxMax = boxMin + box.GetSize();
+    // シリンダーのY軸方向の最大座標と最小座標を取得
+    float cylinderMinY = std::min(bottom.y, top.y);
+    float cylinderMaxY = std::max(bottom.y, top.y);
 
+	// Y軸方向の重なりがない場合は衝突していない
+    if (cylinderMinY > boxMax.y || boxMin.y > cylinderMaxY)
+        return CollisionInfo();
+
+	// シリンダーの軸ベクトルと長さの二乗を計算
     SimpleMath::Vector3 d = top - bottom;
     float lenSq = d.Dot(d);
     static constexpr float EPS = 0.0001f;
