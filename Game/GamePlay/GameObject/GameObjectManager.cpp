@@ -113,17 +113,34 @@ void GameObjectManager::Update(float elapsedTime, const GameContext& gameContext
         // 床と同じ高さでも、上昇中でなければ接地を維持する
         if (p.y < height || (p.y == height && object->GetVelocity().y <= 0.0f))
         {
-            // 滑るなら
-            if (slide)
-            {
-                // 交点のある面の法線を取得
-                SimpleMath::Vector3 normal = m_worldHeightMap.GetNormal(p.x, p.z);
-                // 押し戻し量を計算
-                float penetrationY = height - p.y;
-                // 面に垂直な最短距離だけ押し戻す
-                float pushLength = penetrationY * normal.y;
-                p += normal * pushLength;
-            }
+                // 滑るなら
+                if (slide)
+                {
+                    // 交点のある面の法線を取得
+                    SimpleMath::Vector3 normal = m_worldHeightMap.GetNormal(p.x, p.z);
+                    // 押し戻し量を計算
+                    float penetrationY = height - p.y;
+                    // 面に垂直な最短距離だけ押し戻す
+                    float pushLength = penetrationY * normal.y;
+				    const SimpleMath::Vector3 push = normal * pushLength;
+
+
+                    // 押し戻し距離から水平方向のみを抽出
+                    const SimpleMath::Vector3 horizontalDir = { push.x, 0.0f, push.z };
+				    // 押し戻した先の法線を取得
+                    auto nextNormal = m_worldHeightMap.GetNormal(p.x + push.x, p.z + push.z);
+				    // 押し戻し先の法線と水平方向の内積が負なら、押し戻し先は壁側なので、Y座標を強制的に床の高さにする
+                    if (nextNormal.Dot(horizontalDir) < 0)
+                    {
+                        // Y座標だけ補正
+                        p.y = height;
+                        // 落下中なら速度を止める
+                        if (object->GetVelocity().y < 0.0f)
+                            object->SetVelocity_Y(0.0f);
+                    }
+                    else
+                        p += push;
+                }
             else
             {
                 // 滑らない床なら、強制的にY座標を合わせる

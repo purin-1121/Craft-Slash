@@ -29,5 +29,6 @@ struct EnemyData
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
     EnemyData, id, name, weaponName, maxHp, attackDistance, 
     maxSpeed, maxForce, attackDuration, 
-    power, defense, noticeTime, colliders, stateIDs
+    power, defense, noticeTime, 
+    useBossCollider, colliders, stateIDs
 )

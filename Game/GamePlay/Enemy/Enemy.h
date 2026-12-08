@@ -145,7 +145,8 @@ private:
 
 	// ステート作成
 	void CreateState();
-	// コライダー作成
+	// ボスの場合ボーンからカプセルコライダーを作成
+	void CreateCapsuleColliderForBoss();
 	
 
 	
