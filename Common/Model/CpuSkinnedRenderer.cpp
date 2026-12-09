@@ -357,11 +357,8 @@ void CpuSkinnedRenderer::Draw(
         return;
     }
 
-    // スケールを小さく
-    const SimpleMath::Matrix scaleOffset =
-        SimpleMath::Matrix::CreateScale(0.0075f);
     // 描画用ワールド行列を計算
-    const SimpleMath::Matrix drawWorld = scaleOffset * world;
+    const SimpleMath::Matrix drawWorld = world;
     // ワールドビュー射影行列を計算
     const SimpleMath::Matrix worldViewProj =
         drawWorld * view * projection;
