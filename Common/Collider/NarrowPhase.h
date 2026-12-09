@@ -4,6 +4,7 @@
 namespace NarrowPhase
 {
 	// どのコライダーがぶつかっているのか判定する関数
+	// 複合コライダーは外箱で絞り込んでから部品を判定する
 	CollisionInfo IsColliding(Collider* a, Collider* b);
 
 	// ---- 点主体 ---- //
@@ -22,6 +23,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(LineCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(LineCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(LineCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(LineCollider& a, CompoundCollider& b);
 
 	// ---- 三角形主体 ---- //
 	CollisionInfo IsColliding(TriangleCollider& a, LineCollider& b); // 線分
@@ -32,6 +34,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(TriangleCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(TriangleCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(TriangleCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(TriangleCollider& a, CompoundCollider& b);
 
 	// ---- 平面主体 ---- //
 	CollisionInfo IsColliding(PlaneCollider& a, LineCollider& b); // 線分
@@ -42,6 +45,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(PlaneCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(PlaneCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(PlaneCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(PlaneCollider& a, CompoundCollider& b);
 
 	// ---- 矩形主体 ---- //
 	CollisionInfo IsColliding(BoxCollider& a, LineCollider& b); // 線分
@@ -52,6 +56,19 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(BoxCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(BoxCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(BoxCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(BoxCollider& a, CompoundCollider& b);
+
+
+	// ---- 複合コライダー ---- //
+	CollisionInfo IsColliding(CompoundCollider& a, LineCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, TriangleCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, PlaneCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, BoxCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, OBBCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, SphereCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, CapsuleCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, CylinderCollider& b);
+	CollisionInfo IsColliding(CompoundCollider& a, CompoundCollider& b);
 
 	// ---- 回転体主体 ---- //
 	CollisionInfo IsColliding(OBBCollider& a, LineCollider& b); // 線分
@@ -62,6 +79,8 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(OBBCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(OBBCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(OBBCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(OBBCollider& a, CompoundCollider& b);
+
 
 	// ---- 球主体 ---- //
 	CollisionInfo IsColliding(SphereCollider& a, LineCollider& b); // 線分
@@ -72,6 +91,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(SphereCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(SphereCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(SphereCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(SphereCollider& a, CompoundCollider& b);
 
 	// ---- カプセル主体 ---- //
 	CollisionInfo IsColliding(CapsuleCollider& a, LineCollider& b); // 線分
@@ -82,6 +102,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(CapsuleCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(CapsuleCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(CapsuleCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(CapsuleCollider& a, CompoundCollider& b);
 
 	// ---- 円柱主体 ---- //
 	CollisionInfo IsColliding(CylinderCollider& a, LineCollider& b); // 線分
@@ -92,6 +113,7 @@ namespace NarrowPhase
 	CollisionInfo IsColliding(CylinderCollider& a, SphereCollider& b); // 球
 	CollisionInfo IsColliding(CylinderCollider& a, CapsuleCollider& b); // カプセル
 	CollisionInfo IsColliding(CylinderCollider& a, CylinderCollider& b); // 円柱
+	CollisionInfo IsColliding(CylinderCollider& a, CompoundCollider& b);
 
 	// 衝突情報の符号を逆にする
 	CollisionInfo ReverseCollisionInfo(CollisionInfo info);

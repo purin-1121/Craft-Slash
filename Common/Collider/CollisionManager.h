@@ -18,7 +18,7 @@
 // 宣言
 //====================================================//
 
-
+class Animator;
 
 
 // このゲームの物理挙動を管理するマネージャ
@@ -70,6 +70,15 @@ public:
 
 		debug;
 	}
+
+	// モデルからコライダーを作成
+	void CreateCapsuleColliderFromModelBones(
+		Animator& animator, 
+		std::vector<BoneColliderBinding>& colliders,
+		const float& modelScale,
+		const ColliderTag& tag = ColliderTag::Enemy,
+		const ColliderLayer& layer = ColliderLayer::Enemy
+	);
 
 	static CollisionManager* GetInstance()
 	{

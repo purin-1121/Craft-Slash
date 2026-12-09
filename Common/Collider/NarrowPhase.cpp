@@ -8,8 +8,47 @@
 #include <array>
 #include <limits>
 
+namespace
+{
+    CollisionInfo IsCollidingCompound(CompoundCollider& compound, Collider* other, bool compoundFirst)
+    {
+        auto* provider = compound.GetColliderPartOwner();
+        if (!provider)
+            return {};
+
+        // 箱との判定が実装済みの形状を、外箱で先に絞り込む
+        const Type otherType = other->GetType();
+        if (otherType != Type::Line && otherType != Type::Triangle && otherType != Type::Plane &&
+            !NarrowPhase::CollsionPairHelper<BoxCollider>(&compound, other).is)
+            return {};
+
+        // 元の引数順で部品を判定し、法線と押し戻しの向きを保つ
+        const int count = provider->GetColliderPartCount();
+        for (int i = 0; i < count; ++i)
+        {
+            Collider* part = provider->GetColliderPart(i);
+            if (!part || !part->GetEnable())
+                continue;
+
+            const auto info = compoundFirst
+                ? NarrowPhase::IsColliding(part, other)
+                : NarrowPhase::IsColliding(other, part);
+            if (info.is)
+                return info;
+        }
+
+        // 外箱だけが重なっていても、部品との接触がなければ衝突なし
+        return {};
+    }
+}
+
 CollisionInfo NarrowPhase::IsColliding(Collider* a, Collider* b)
 {
+    if (a->GetType() == Type::Compound)
+        return IsCollidingCompound(*static_cast<CompoundCollider*>(a), b, true);
+    if (b->GetType() == Type::Compound)
+        return IsCollidingCompound(*static_cast<CompoundCollider*>(b), a, false);
+
     Type aT = a->GetType();
     
     switch (aT)
@@ -1432,6 +1471,7 @@ CollisionInfo NarrowPhase::CollsionPairHelper(Collider* colA, Collider* colB)
     switch (type)
     {
         case Type::Box:
+        case Type::Compound:
         {
             BoxCollider* boxB = static_cast<BoxCollider*>(colB);
             return IsColliding(*dynamic_cast<TCollider*>(colA), *boxB);
@@ -1462,4 +1502,88 @@ CollisionInfo NarrowPhase::CollsionPairHelper(Collider* colA, Collider* colB)
 
 }
 
+// 複合コライダーの型別オーバーロードも、共通の判定に合流する
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, LineCollider& b)
+{
+    return IsColliding(&a, &b);
+}
 
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, TriangleCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, PlaneCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, BoxCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, OBBCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, SphereCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, CapsuleCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, CylinderCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CompoundCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(LineCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(TriangleCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(PlaneCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(BoxCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(OBBCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(SphereCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CapsuleCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}
+
+CollisionInfo NarrowPhase::IsColliding(CylinderCollider& a, CompoundCollider& b)
+{
+    return IsColliding(&a, &b);
+}

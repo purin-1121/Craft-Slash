@@ -97,18 +97,8 @@ void Octree::Update(Collider* collider)
 		}
 	);
 
-	// ノードのイテレータ取得
-	auto it = std::find_if(m_root.begin(), m_root.end(), [&](const auto& node) { return node.get() == newNode; });
-
-	// イテレータの位置を取得
-	int d = 0;
-	if (it != m_root.end())
-	{
-		d = static_cast<int>(std::distance(m_root.begin(), it));
-	}
-
-	// 現在所属しているノードを記録
-	collider->SetNode(static_cast<uint16_t>(d));
+	// 登録先として計算済みのノード番号を保存する
+	collider->SetNode(static_cast<uint16_t>(node));
 
 	if (collider->GetLayer() == ColliderLayer::Chest)
 	{

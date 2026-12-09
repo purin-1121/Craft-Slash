@@ -383,3 +383,13 @@ void OBBCollider::Draw([[maybe_unused]] XMVECTORF32 color)
     );
 
 }
+
+void CompoundCollider::Draw(XMVECTORF32 color)
+{
+    BoxCollider::Draw(color);
+
+    for (int i = 0; i < m_colliderPartOwner->GetColliderPartCount(); i++)
+    {
+        m_colliderPartOwner->GetColliderPart(i)->Draw();
+    }
+}

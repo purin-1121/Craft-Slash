@@ -10,12 +10,13 @@
 //====================================================//
 // インクルードファイル
 //====================================================//
+#include "SimpleMath.h"
 #include "Common/GameDataTypes.h"
+#include "Common/Draw/Draw.h"
 #include "Tools/GameContext.h"
 #include "Tools/JsonConverter.h"
-#include "Common/Draw/Draw.h"
 #include "Lib/MathLib.h"
-#include "SimpleMath.h"
+#include "InterFace/IColliderPartProvider.h"
 
 //====================================================//
 // 宣言
@@ -31,6 +32,7 @@ enum class Type
 	Triangle,
 	Plane,
 	Box,
+	Compound,
 	OBB,
 	Sphere,
 	Capsule,
@@ -74,6 +76,7 @@ struct CollisionInfo
 	//float penetration;
 	SimpleMath::Vector3 push;
 };
+
 
 // 衝突判定の基底クラス
 class Collider
@@ -372,6 +375,27 @@ class BoxCollider : public Collider
 
 	};
 
+class CompoundCollider : public BoxCollider
+{
+public:
+	
+	CompoundCollider(IColliderPartProvider* owner, SimpleMath::Vector3 pos, SimpleMath::Vector3 size, bool isTrigger = false)
+		: BoxCollider(pos, size, true, isTrigger)
+		, m_colliderPartOwner{owner}
+	{
+		m_type = Type::Compound;
+	}
+
+	void Draw(XMVECTORF32 color = Colors::Yellow) override;
+
+	IColliderPartProvider* GetColliderPartOwner() { return m_colliderPartOwner; }
+
+private:
+	
+	IColliderPartProvider* m_colliderPartOwner;
+
+};
+
 class OBBCollider : public BoxCollider
 {
 public:
@@ -545,6 +569,17 @@ private:
 	SimpleMath::Vector3 axis; // 正規化済みの軸方向
 
 	friend class CollisionManager;
+};
+
+
+// ボーンをもとにしたコライダーデータ
+struct BoneColliderBinding
+{
+	std::unique_ptr<CapsuleCollider> collider;
+	std::string parentBone;
+	std::string childBone;
+	SimpleMath::Vector3 localStart;
+	SimpleMath::Vector3 localEnd;
 };
 
 // 接触コライダーのペア
