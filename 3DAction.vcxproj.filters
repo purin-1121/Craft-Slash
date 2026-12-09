@@ -615,6 +615,8 @@
     <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
     <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
     <ClInclude Include="Game\GamePlay\Data\AnimationAttackData.h" />
+    <ClInclude Include="Game\GamePlay\Enemy\BossHitboxes.h" />
+    <ClInclude Include="InterFace\IColliderPartProvider.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -927,6 +929,7 @@
     <ClCompile Include="Game\GamePlay\State\PlayerState\PlayerRoll.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
+    <ClCompile Include="Game\GamePlay\Enemy\BossHitboxes.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="directx.ico">

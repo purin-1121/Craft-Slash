@@ -103,7 +103,7 @@ void CollisionManager::CreateCapsuleColliderFromModelBones(
     const ColliderLayer& layer
 )
 {
-        // モデルを取得
+    // モデルを取得
     const auto* model = animator.GetModel();
     if (!model)
         return;
@@ -220,8 +220,7 @@ void CollisionManager::CreateCapsuleColliderFromModelBones(
                     continue;
 
                 // 頂点から、この線分上の最近点までの距離を測る
-                const float t = std::clamp(
-                    (point - bone.start).Dot(bone.line) / lengthSq, 0.0f, 1.0f);
+                const float t = std::clamp((point - bone.start).Dot(bone.line) / lengthSq, 0.0f, 1.0f);
                 const auto nearest = bone.start + bone.line * t;
                 const float distance = (point - nearest).Length();
 
@@ -247,9 +246,10 @@ void CollisionManager::CreateCapsuleColliderFromModelBones(
                 continue;
 
             // 描画時と同じ倍率で、サイズと中心のオフセットを縮める
+            constexpr float radiusScale = 0.6f;
             const auto center = (bone.start + bone.line * 0.5f) * modelScale;
             std::unique_ptr<CapsuleCollider> collider = std::make_unique<CapsuleCollider>(
-                bone.radius * modelScale,
+                bone.radius * modelScale * radiusScale,
                 bone.line.Length() * modelScale,
                 center,
                 bone.line);

@@ -208,11 +208,16 @@
     <ClInclude Include="Game\GamePlay\Data\BossAlgorithmData.h" />
     <ClInclude Include="Game\GamePlay\Data\BossMoveData.h" />
     <ClInclude Include="Game\GamePlay\Data\ProductData.h" />
+    <ClInclude Include="Game\GamePlay\Enemy\BossHitboxes.h" />
     <ClInclude Include="Game\GamePlay\GameState.h" />
     <ClInclude Include="Game\GamePlay\State\Boss\BossBrain.h" />
     <ClInclude Include="Game\GamePlay\State\Boss\BossMove.h" />
     <ClInclude Include="Game\GamePlay\State\PlayerState\PlayerRoll.h" />
     <ClInclude Include="HitStop.h">
+      <SubType>
+      </SubType>
+    </ClInclude>
+    <ClInclude Include="InterFace\IColliderPartProvider.h">
       <SubType>
       </SubType>
     </ClInclude>
@@ -372,6 +377,7 @@
     <ClInclude Include="Game\GamePlay\Item\Wallet.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Game\GamePlay\Enemy\BossHitboxes.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
     <ClCompile Include="Game\GamePlay\State\PlayerState\PlayerRoll.cpp" />

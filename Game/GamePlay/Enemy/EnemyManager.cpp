@@ -11,12 +11,13 @@ EnemyManager::EnemyManager(Player* pPlayer)
 void EnemyManager::Initialize(const GameContext& gameContext)
 {
 	m_gameContext = &gameContext;
-	CreateEnemy("BossA", SimpleMath::Vector3{ 10.0f, 0.0f, 10.0f }, 100);
 
 	for (auto& e : m_enemies)
 	{
 		e->Initialize(gameContext);
 	}
+
+	CreateEnemy("BossA", SimpleMath::Vector3{ 10.0f, 0.0f, 10.0f }, 100);
 }
 
 void EnemyManager::Update(float elapsedTime, const GameContext& gameContext, Camera& camera, const GameState& currentMask)

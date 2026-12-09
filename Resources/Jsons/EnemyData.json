@@ -11,6 +11,7 @@
       "power : int",
       "defense : int",
       "noticeTime : float",
+      "modelScale : float",
       "useBossCollider : bool",
       "colliders : vector<ColliderData>",
       "stateIDs : vector<EnemyStateID>"
@@ -95,6 +96,7 @@
     "power": 10,
     "defense": 10,
     "noticeTime": 2.0,
+    "modelScale": 0.014,
     "useBossCollider": true,
     "colliders": [
       {
@@ -108,6 +110,24 @@
           "x": 10.0,
           "y": 3.0,
           "z": 10.0
+        },
+        "vec": {
+          "x": 0.0,
+          "y": 1.0,
+          "z": 0.0
+        }
+      },
+      {
+        "type": "Capsule",
+        "position": {
+          "x": 0.0,
+          "y": 1.5,
+          "z": 0.0
+        },
+        "size": {
+          "x": 0.6,
+          "y": 1.8,
+          "z": 0.6
         },
         "vec": {
           "x": 0.0,

@@ -85,7 +85,10 @@ void Player::Render(const GameContext& gameContext, SimpleMath::Matrix view)
 	context->RSSetState(gameContext.commonStates.CullClockwise());
 
 	SetRotateMatrix(SimpleMath::Matrix::CreateFromQuaternion(GetQuaternion()));
-	SimpleMath::Matrix world = GetRotateMatrix() *
+	const float modelScale = 0.0075f;
+	SimpleMath::Matrix world = 
+		SimpleMath::Matrix::CreateScale(modelScale) * 
+		GetRotateMatrix() *
 		SimpleMath::Matrix::CreateTranslation(GetPosition());
 
 	context->OMSetDepthStencilState(gameContext.commonStates.DepthDefault(), 0);

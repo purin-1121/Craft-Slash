@@ -81,7 +81,11 @@ void Enemy::Initialize(const GameContext& gameContext)
     {
         m_bossHitBoxes = std::make_unique<BossHitboxes>();
         PlayAnimation("Idle");
-        CollisionManager::GetInstance()->CreateCapsuleColliderFromModelBones(m_animator, this, m_bossHitBoxes->GetBoneColliders());
+        auto collider = AddCollider<CompoundCollider>(m_bossHitBoxes.get(), SimpleMath::Vector3::Zero, SimpleMath::Vector3::Zero);
+        collider->SetTag(ColliderTag::Enemy);collider->SetLayer(ColliderLayer::Enemy);
+        collider->SetTrigger(true);
+        bodys.push_back(collider);
+        CollisionManager::GetInstance()->CreateCapsuleColliderFromModelBones(m_animator, m_bossHitBoxes->GetBoneColliders(), m_myData->modelScale);
         UpdateCollider();
     }
 
@@ -99,8 +103,13 @@ void Enemy::Render(const GameContext& gameContext, SimpleMath::Matrix view)
     // カリング方向を変更
 	context->RSSetState(gameContext.commonStates.CullClockwise());
 
+    // 回転行列の設定
 	SetRotateMatrix(SimpleMath::Matrix::CreateFromQuaternion(GetQuaternion()));
-	SimpleMath::Matrix world = GetRotateMatrix() *
+
+    // ワールド行列の作成
+	SimpleMath::Matrix world =  
+        SimpleMath::Matrix::CreateScale(m_myData->modelScale) * 
+        GetRotateMatrix() *
 		SimpleMath::Matrix::CreateTranslation(GetPosition());
 
 	// 深度ステンシルステートをデフォルトに設定
@@ -124,6 +133,7 @@ void Enemy::Render(const GameContext& gameContext, SimpleMath::Matrix view)
 	ShadowRenderer::GetInstance()->Draw(gameContext, shadowWVP, 0.4f);
     
 	// モデルの描画
+
 	m_skinnedRenderer.Draw(
 		gameContext.deviceResources.GetD3DDeviceContext(),world,view,
 		Draw::GetInstance().GetRenderingContext().proj, (m_invisibleTime ? 0.5f : 0.0f), m_invisibleTime);
@@ -192,9 +202,6 @@ void Enemy::ApplyData()
     
     // 現在のコライダーを保存
     auto old = GetBounding();
-    if(m_bossHitBoxes != nullptr)
-        for (const auto& binding : m_bossHitBoxes->GetBoneColliders())
-            std::erase(old, binding.collider);
 
 	// 新しいコライダーを作成
     std::vector<Collider*> updated;
@@ -235,17 +242,6 @@ void Enemy::ApplyData()
 	// 古いコライダーで新しいコライダーに置き換えられなかったものを削除
     for (std::size_t i = m_myData->colliders.size(); i < old.size(); ++i)
         ColliderDataApply::Remove(*this, old[i]);
-
-    if (m_bossHitBoxes != nullptr)
-    {
-        for (const auto& binding : m_bossHitBoxes->GetBoneColliders())
-        {
-            // 生成済みカプセルを、新しいコライダー一覧にも戻す
-            binding.collider->SetEnable(m_myData->useBossCollider && !m_isStop);
-            updated.push_back(binding.collider);
-            bodys.push_back(binding.collider);
-        }
-    }
 
 	// 新しいコライダーを登録
     GetBounding() = std::move(updated);
@@ -311,10 +307,35 @@ void Enemy::OnTriggerExit([[maybe_unused]] Collider* mine, Collider* other, Game
 
 void Enemy::UpdateCollider()
 {
-    auto& rotation = GetQuaternion();
-
     if (m_bossHitBoxes != nullptr)
-        m_bossHitBoxes->UpdateColliders(rotation);
+    {
+        // 物理移動後の座標で部位を配置してから、外箱の範囲を計算する
+        const auto& position = GetPosition();
+        m_bossHitBoxes->UpdateColliders(GetQuaternion(), position);
+
+        const auto it = std::find_if(bodys.begin(), bodys.end(),
+            [](Collider* collider) { return collider->GetType() == Type::Compound; });
+
+        const auto& parts = m_bossHitBoxes->GetBoneColliders();
+        if (it != bodys.end() && !parts.empty())
+        {
+            const auto& first = *parts.front().collider;
+            auto min = first.GetCenter() - first.GetSize() * 0.5f;
+            auto max = first.GetCenter() + first.GetSize() * 0.5f;
+            for (std::size_t i = 1; i < parts.size(); ++i)
+            {
+                const auto& part = *parts[i].collider;
+                const auto center = part.GetCenter();
+                const auto halfSize = part.GetSize() * 0.5f;
+                min = MathLib::MinVector3(min, center - halfSize);
+                max = MathLib::MaxVector3(max, center + halfSize);
+            }
+
+            // 基底クラスが敵の位置を足すため、外箱の最小座標を相対位置に戻す
+            (*it)->SetPosOffset(min - position);
+            (*it)->SetSize(max - min);
+        }
+    }
 
     GameObject::UpdateCollider();
 }
@@ -375,10 +396,10 @@ void Enemy::Update(float elapsedTime, const GameContext& gameContext, Camera& ca
     m_moveCooldown = std::max(0.0f, m_moveCooldown - elapsedTime);
     Actor::Update(elapsedTime, gameContext, camera);
 
-    if(m_bossHitBoxes != nullptr)
-        m_bossHitBoxes->UpdateBossColliderPose(m_animator);
-
-    // A pending move is only valid while Brain is requesting the transition.
     if (!m_stateMachine.IsState(StateID::Brain))
-        TrashMoveRequest();
+    TrashMoveRequest();
+
+    // アニメーション更新後にボーンの位置を取得する
+    if (m_bossHitBoxes != nullptr)
+        m_bossHitBoxes->UpdateBossColliderPose(m_animator, m_myData->modelScale);
 }

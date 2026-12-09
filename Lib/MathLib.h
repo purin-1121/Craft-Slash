@@ -92,6 +92,28 @@ namespace MathLib
 		}
 	}
 
+	// 要素を比較してXYZすべてが小さくなるように
+	inline SimpleMath::Vector3 MinVector3(SimpleMath::Vector3 a, SimpleMath::Vector3 b)
+	{
+		SimpleMath::Vector3 min{};
+		min.x = (a.x < b.x ? a.x : b.x);
+		min.y = (a.y < b.y ? a.y : b.y);
+		min.z = (a.z < b.z ? a.z : b.z);
+
+		return min;
+	}
+
+	// 要素を比較してXYZすべてが大きくなるように
+	inline SimpleMath::Vector3 MaxVector3(SimpleMath::Vector3 a, SimpleMath::Vector3 b)
+	{
+		SimpleMath::Vector3 max{};
+		max.x = (a.x > b.x ? a.x : b.x);
+		max.y = (a.y > b.y ? a.y : b.y);
+		max.z = (a.z > b.z ? a.z : b.z);
+
+		return max;
+	}
+
 	/// <summary>
 	/// 操舵力を求める関数
 	/// </summary>
