@@ -11,6 +11,7 @@
 //====================================================//
 // インクルードファイル
 //====================================================//
+#include "BossHitboxes.h"
 #include "Game/GamePlay/Actor/Actor.h"
 #include "Game/GamePlay/Item/InventryData.h"
 #include "Game/GamePlay/Item/DropData.h"
@@ -107,6 +108,8 @@ public:
 	// ------ Other ------ //
 	void OnTriggerEnter(Collider* mine, Collider* other, GameObject* otherObj, const CollisionInfo& info)  override;
 	void OnTriggerExit(Collider* mine, Collider* other, GameObject* otherObj) override;
+	void UpdateCollider() override;
+
 public:
 	
 	// 死んだときにアイテムを落とす最大個数と最低個数
@@ -134,6 +137,10 @@ private:
 	std::vector<Collider*> m_attackColliders;
 	// 今接触中の相手(武器など)と、その接触コライダー数
 	std::unordered_map<GameObject*, int> m_hitCount;
+	// ボス専用のコライダークラス
+	std::unique_ptr<BossHitboxes> m_bossHitBoxes;
+
+
 	// プレイヤーの位置ポインタ
 	Player* m_targetPlayer;
 	// 生まれた場所のID
@@ -144,12 +151,8 @@ private:
 private:
 
 	// ステート作成
-	void CreateState();
-	// ボスの場合ボーンからカプセルコライダーを作成
-	void CreateCapsuleColliderForBoss();
-	
+	void CreateState();	
 
-	
 private:
     void ApplyData();
     JsonReloadSubscription m_reloadSubscription;

@@ -1,7 +1,9 @@
 ﻿#include "pch.h"
+#include "Enemy.h"
+#include "Common/Draw/ShadowRenderer.h"
 #include "Common/Manager/Resources/JsonDataManager.h"
 #include "Common/Collider/ColliderDataApply.h"
-#include "Enemy.h"
+#include "Common/Collider/CollisionManager.h"
 #include "Message/AnnouncementManager.h"
 #include "Lib/Camera.h"
 #include "Lib/CameraManager.h"
@@ -14,7 +16,6 @@
 #include "Game/GamePlay/Factory/DropFactory.h"
 #include "Game/GamePlay/Weapon/MeleeWeapon.h"
 #include "Game/GamePlay/Actor/Player.h"
-#include "Common/Draw/ShadowRenderer.h"
 
 using namespace DirectX;
 class Stun;
@@ -78,8 +79,9 @@ void Enemy::Initialize(const GameContext& gameContext)
     // このエンティティがボスの場合読み込んだモデルをもとにコライダーを作成
     if (m_myData->useBossCollider)
     {
+        m_bossHitBoxes = std::make_unique<BossHitboxes>();
         PlayAnimation("Idle");
-        CreateCapsuleColliderForBoss();
+        CollisionManager::GetInstance()->CreateCapsuleColliderFromModelBones(m_animator, this, m_bossHitBoxes->GetBoneColliders());
         UpdateCollider();
     }
 
@@ -182,172 +184,18 @@ void Enemy::AttackOff()
     }
 }
 
-
-void Enemy::CreateCapsuleColliderForBoss()
-{
-    // ボスのモデルを取得
-    const auto* bossModel = m_animator.GetModel();
-    if (!bossModel)
-        return;
-
-    // ボスモデルのボーン階層を取得
-    const auto* scene = bossModel->GetSkeletonScene();
-    if (!scene || !scene->mRootNode)
-        return;
-    struct BoneSegment
-    {
-        std::string endBone;
-        SimpleMath::Vector3 start;
-        SimpleMath::Vector3 line;
-        float radius = -1.0f; // まだ頂点が割り当てられていない
-    };
-
-    // 始点と終点、そこの間の距離ベクトル保存するマップ
-    std::unordered_map<std::string, std::vector<BoneSegment>> segmentMap;
-
-    std::unordered_set<std::string_view> processedBones;
-    for (const auto& mesh : bossModel->GetSkinMeshes())
-    {
-        for (const auto& childBone : mesh.bones)
-        {
-            // 同じボーンが複数のメッシュにあっても、線分は一度だけ作る
-            if (!processedBones.insert(childBone.name).second)
-                continue;
-
-            // ボーン名から、骨格の階層にあるノードを探す
-            const aiNode* child = scene->mRootNode->FindNode(aiString(childBone.name.c_str()));
-
-            if (!child || !child->mParent)
-                continue;
-
-            // 実際につながっている親と子の名前を取得
-            const char* parentName = child->mParent->mName.C_Str();
-            const char* childName = child->mName.C_Str();
-
-            // 各ボーンの行列を取得
-            aiMatrix4x4 currentTransform{};
-            aiMatrix4x4 nextTransform{};
-            // 両方の骨の姿勢が取れた組だけ使う
-            if (!m_animator.GetModelSpaceTransform(parentName, currentTransform) ||
-                !m_animator.GetModelSpaceTransform(childName, nextTransform))
-            {
-                continue;
-            }
-
-            // 各ボーンの位置座標を取得(取得した行列から平行移動行列を取得)
-            SimpleMath::Vector3 curretPos = { currentTransform.a4, currentTransform.b4, currentTransform.c4 };
-            SimpleMath::Vector3 nextPos = { nextTransform.a4, nextTransform.b4, nextTransform.c4 };
-            // 距離ベクトルを計算
-            auto axis = nextPos - curretPos;
-        
-            // 骨格をたどるループで登録する
-            segmentMap[parentName].push_back({childName, curretPos, axis});
-        }
-    }
-
-
-    // 各頂点がどのボーンとの頂点がおおきいか取得
-    for (const auto& mesh : bossModel->GetSkinMeshes())
-    {
-        for (const auto& vertex : mesh.vertices)
-        {
-            // ボーンの重さとボーン番号
-            float maxWeight = 0.0f;
-            int boneID = 0;
-            // 大きい場合に入れ替え
-            for (int i = 0; i < 4; i++)
-            {
-                if (maxWeight < vertex.weights[i])
-                {
-                    maxWeight = vertex.weights[i];
-                    boneID = vertex.boneIDs[i];
-                }
-            }
-
-            // ウェイトがない頂点や、無効なボーン番号は飛ばす
-            if (maxWeight <= 0.0f || boneID < 0 || static_cast<std::size_t>(boneID) >= mesh.bones.size())
-            {
-                continue;
-            }
-
-            // 対象のボーンの名前
-            std::string name = mesh.bones[boneID].name;
-            // 線分と点との距離
-            float min = FLT_MAX;
-            // 終点の頂点の位置
-            SimpleMath::Vector3 endBone = SimpleMath::Vector3::Zero;
-
-            // 始点ボーンの頂点を計算
-            aiMatrix4x4 transform{};
-            m_animator.GetModelSpaceTransform(name, transform);
-            SimpleMath::Vector3 start = { transform.a4, transform.b4, transform.c4 };
-
-            const SimpleMath::Vector3 point{
-                vertex.position.x, vertex.position.y, vertex.position.z
-            };
-
-            // ボーンの名前の要素を取得
-            const auto it = segmentMap.find(mesh.bones[boneID].name);
-            if (it == segmentMap.end())
-                continue;
-
-            BoneSegment* closest = nullptr;
-            float minDistance = FLT_MAX;
-
-            for (auto& bone : it->second)
-            {
-                const float lengthSq = bone.line.LengthSquared();
-                if (lengthSq <= 0.0f)
-                    continue;
-
-                // 頂点から、この線分上の最近点までの距離を測る
-                const float t = std::clamp(
-                    (point - bone.start).Dot(bone.line) / lengthSq, 0.0f, 1.0f);
-                const auto nearest = bone.start + bone.line * t;
-                const float distance = (point - nearest).Length();
-
-                if (distance < minDistance)
-                {
-                    minDistance = distance;
-                    closest = &bone;
-                }
-            }
-
-            // 選ばれた線分に、この頂点の距離を反映する
-            if (closest)
-                closest->radius = std::max(closest->radius, minDistance);
-
-        }
-    }
-
-    for (const auto& entry : segmentMap)
-    {
-        for (const auto& bone : entry.second)
-        {
-            if (bone.radius <= 0.0f)
-                continue;
-
-            // カプセルの中心は、骨の線分の真ん中
-            const auto center = bone.start + bone.line * 0.5f;
-            auto* collider = AddCollider<CapsuleCollider>(
-                bone.radius, bone.line.Length(), center, bone.line);
-
-            collider->SetTag(ColliderTag::Enemy);
-            collider->SetLayer(ColliderLayer::Enemy);
-            collider->SetEnable(true);
-            bodys.push_back(collider);
-        }
-    }
-
-}
-
 void Enemy::ApplyData()
 {
     // 攻撃中か取得
     const bool attacking = std::any_of(m_attackColliders.begin(), m_attackColliders.end(),
         [](Collider* c) { return c->GetEnable(); });
+    
     // 現在のコライダーを保存
-    const auto old = GetBounding();
+    auto old = GetBounding();
+    if(m_bossHitBoxes != nullptr)
+        for (const auto& binding : m_bossHitBoxes->GetBoneColliders())
+            std::erase(old, binding.collider);
+
 	// 新しいコライダーを作成
     std::vector<Collider*> updated;
     // コライダーのクリア
@@ -387,6 +235,18 @@ void Enemy::ApplyData()
 	// 古いコライダーで新しいコライダーに置き換えられなかったものを削除
     for (std::size_t i = m_myData->colliders.size(); i < old.size(); ++i)
         ColliderDataApply::Remove(*this, old[i]);
+
+    if (m_bossHitBoxes != nullptr)
+    {
+        for (const auto& binding : m_bossHitBoxes->GetBoneColliders())
+        {
+            // 生成済みカプセルを、新しいコライダー一覧にも戻す
+            binding.collider->SetEnable(m_myData->useBossCollider && !m_isStop);
+            updated.push_back(binding.collider);
+            bodys.push_back(binding.collider);
+        }
+    }
+
 	// 新しいコライダーを登録
     GetBounding() = std::move(updated);
 	// HPを最大値以下に調整
@@ -449,6 +309,16 @@ void Enemy::OnTriggerExit([[maybe_unused]] Collider* mine, Collider* other, Game
         ClearHit(otherObj);
 }
 
+void Enemy::UpdateCollider()
+{
+    auto& rotation = GetQuaternion();
+
+    if (m_bossHitBoxes != nullptr)
+        m_bossHitBoxes->UpdateColliders(rotation);
+
+    GameObject::UpdateCollider();
+}
+
 void Enemy::DisposeWeapon()
 {
     m_currentWeapon->Finalize();
@@ -504,6 +374,9 @@ void Enemy::Update(float elapsedTime, const GameContext& gameContext, Camera& ca
 
     m_moveCooldown = std::max(0.0f, m_moveCooldown - elapsedTime);
     Actor::Update(elapsedTime, gameContext, camera);
+
+    if(m_bossHitBoxes != nullptr)
+        m_bossHitBoxes->UpdateBossColliderPose(m_animator);
 
     // A pending move is only valid while Brain is requesting the transition.
     if (!m_stateMachine.IsState(StateID::Brain))
