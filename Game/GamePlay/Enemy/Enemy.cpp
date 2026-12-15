@@ -266,6 +266,18 @@ void Enemy::OnTriggerEnter(Collider* mine, Collider* other, GameObject* otherObj
 
         // ダメージ処理
         int damage = dynamic_cast<IDamageDealer*>(otherObj)->GetDamage();
+        // 接触部分のボーンが弱点だったらダメージに倍率を掛ける
+        for (auto& col : m_bossHitBoxes->GetBoneColliders())
+        {
+            if (col.collider.get() == mine)
+            {
+                for (const auto& weak : m_myData->weakPoints)
+                {
+                    if (col.parentBone == weak.boneName || col.childBone == weak.boneName)
+                        damage *= weak.mult;
+                }
+            }
+        }
         int d = m_buffManager.Calculate(m_myData->defense, StatesEffectType::Defence);
         // ヒットストップ
         int hitStop = 3;

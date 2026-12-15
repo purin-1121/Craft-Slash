@@ -351,6 +351,10 @@
     <ClInclude Include="Lib\Camera.h" />
     <ClInclude Include="Lib\Easing.h" />
     <ClInclude Include="Lib\EditCamera.h" />
+    <ClInclude Include="Lib\MathData.h">
+      <SubType>
+      </SubType>
+    </ClInclude>
     <ClInclude Include="Lib\MathLib.h" />
     <ClInclude Include="Lib\Random.h" />
     <ClInclude Include="Common\UI\List\List.h" />
@@ -363,6 +367,7 @@
     <ClInclude Include="Common\Draw\ShadowRenderer.h" />
     <ClInclude Include="Game\GamePlay\Gimmicks\Shop.h" />
     <ClInclude Include="Game\GamePlay\Data\ShopData.h" />
+    <ClInclude Include="Game\GamePlay\Maps\SDF.h" />
     <ClInclude Include="Tools\DirectXTK_Utilities\DebugDraw.h" />
     <ClInclude Include="Tools\DirectXTK_Utilities\ReadData.h" />
     <ClInclude Include="Tools\GameContext.h" />
@@ -377,6 +382,15 @@
     <ClInclude Include="Game\GamePlay\Item\Wallet.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Common\Collider\Colliders\BoxCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\CompoundCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\CpsuleCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\CylinderCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\LineCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\OBBCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\PlaneCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\SphereCollider.cpp" />
+    <ClCompile Include="Common\Collider\Colliders\TriangleCollider.cpp" />
     <ClCompile Include="Game\GamePlay\Enemy\BossHitboxes.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
@@ -489,6 +503,7 @@
     <ClCompile Include="Lib\Camera.cpp" />
     <ClCompile Include="Lib\EditCamera.cpp" />
     <ClCompile Include="Common\UI\List\List.cpp" />
+    <ClCompile Include="Lib\MathData.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Message\AnnouncementManager.cpp" />
     <ClCompile Include="Message\EventBus.cpp" />
@@ -502,6 +517,7 @@
     </ClCompile>
     <ClCompile Include="Common\Draw\ShadowRenderer.cpp" />
     <ClCompile Include="Game\GamePlay\Gimmicks\Shop.cpp" />
+    <ClCompile Include="Game\GamePlay\Maps\SDF.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="directx.ico" />
@@ -519,6 +535,8 @@
     <None Include="Resources\Jsons\AnimationAttackData.json" />
     <None Include="Resources\Jsons\BossAlgorithmData.json" />
     <None Include="Resources\Jsons\BossMoveData.json" />
+    <None Include="Resources\Jsons\EnemyParameter\BossA.json" />
+    <None Include="Resources\Jsons\EnemyParameter\EnemyTemplate.json" />
     <None Include="Resources\Jsons\ProductData.json" />
     <None Include="Resources\Jsons\BossAttackData.json" />
     <None Include="Resources\Jsons\BreakableObjectData.json" />
@@ -639,6 +657,9 @@
       <ShaderModel>5.0</ShaderModel>
       <ObjectFileOutput>$(OutDir)TransitionVS.cso</ObjectFileOutput>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Resources\Jsons\EnemyParameter\Infantry.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
