@@ -1,0 +1,65 @@
+{
+  "id": "1",
+  "name": "BossA",
+  "maxHp": 50,
+  "attackDistance": 10.0,
+  "maxSpeed": 2.3,
+  "maxForce": 0.84,
+  "attackDuration": 1.1,
+  "power": 10,
+  "defense": 10,
+  "noticeTime": 2.0,
+  "modelScale": 0.014,
+  "useBossCollider": true,
+  "colliders": [
+    {
+      "type": "Search",
+      "position": {
+        "x": 0,
+        "y": 0.0,
+        "z": 0
+      },
+      "size": {
+        "x": 10.0,
+        "y": 3.0,
+        "z": 10.0
+      },
+      "vec": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      }
+    },
+    {
+      "type": "Capsule",
+      "position": {
+        "x": 0.0,
+        "y": 1.5,
+        "z": 0.0
+      },
+      "size": {
+        "x": 0.6,
+        "y": 1.8,
+        "z": 0.6
+      },
+      "vec": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      }
+    }
+  ],
+  "stateIDs": [
+    "Idle",
+    "Attack",
+    "Notice",
+    "Chase",
+    "Defeat",
+    "Stun",
+    "Brain",
+    "Move"
+  ],
+  "weakPoints": [
+    { "boneName": "Head","mult": 2.0}
+  ]
+}

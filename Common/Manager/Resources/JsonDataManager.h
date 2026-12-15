@@ -95,8 +95,69 @@ private:
         std::unordered_map<std::string, std::vector<T>> parsed;
         try
         {
-            // JSONの読み込み
-            const auto j = nlohmann::json::parse(StorageManager::LoadTextFile(path));
+            // path は JsonDataPath<T>::value から渡される。
+            // RoadData はコンストラクタと RELOAD の両方から呼ばれるため、
+            // 初回も再読み込みも同じファイルを同じ手順で処理する。
+            auto j = nlohmann::json::parse(StorageManager::LoadTextFile(path));
+
+            if constexpr (std::is_same_v<T, EnemyData>)
+            {
+                // EnemyData.json のルートがオブジェクトなら、
+                // { "Infantry": "Enemies/Infantry.json" } のようなパス一覧として扱う。
+                // 従来の敵データが配列で書かれていれば、その配列を後続処理に渡す。
+                if (j.is_object())
+                {
+                    // 例: Resources/Jsons/EnemyData.json → Resources/Jsons
+                    // 個別 JSON の相対パスは、一覧ファイルがある場所を基準にする。
+                    const auto directory = std::filesystem::path(path).parent_path();
+                    auto enemies = nlohmann::json::array();
+
+                    for (const auto& [name, file] : j.items())
+                    {
+                        // name は ObjectFactory が検索に使う敵名。
+                        // file は一覧に書かれた、個別 JSON への相対パス。
+                        const auto relative = std::filesystem::path(file.get<std::string>());
+                        if (relative.empty() || relative.has_root_path())
+                            throw std::runtime_error("Expected a relative enemy JSON path: " + name);
+
+                        const auto childPath = (directory / relative).string();
+
+                        try
+                        {
+                            auto enemy = nlohmann::json::parse(
+                                StorageManager::LoadTextFile(childPath));
+
+                            // 個別ファイルには、従来の配列から取り出した敵1件を置く。
+                            // 後続処理は JSON 内の name を検索キーに使うため、
+                            // 一覧のキーと一致することを確認する。
+                            // Comment を持つオブジェクトは既存ループで読み飛ばされるので、
+                            // 個別ファイルに入っていた場合はここでエラーにする。
+                            if (!enemy.is_object() || enemy.contains("Comment") ||
+                                !enemy.contains("name") || !enemy["name"].is_string() ||
+                                enemy["name"].get<std::string>() != name)
+                            {
+                                throw std::runtime_error("Expected enemy data with name: " + name);
+                            }
+
+                            enemies.push_back(std::move(enemy));
+                        }
+                        catch (const std::exception& e)
+                        {
+                            // 外側の catch は一覧のパスを出力する。
+                            // ここで個別ファイルのパスも足すと、失敗したファイルが分かる。
+                            throw std::runtime_error(childPath + ": " + e.what());
+                        }
+                    }
+
+                    // 全ファイルが読めたら、既存ローダーが扱える敵データの配列にする。
+                    // 型への変換も含めて全件成功した後、既存処理が保存済みデータを上書きする。
+                    // 生成済みの Enemy が持っている EnemyData のアドレスはそのまま使える。
+                    j = std::move(enemies);
+                }
+            }
+
+            // 敵のパス一覧はここまでに配列へ変換済み。
+            // 武器、ショップ、ボスの攻撃設定なども、従来どおり配列として読み込む。
             if (!j.is_array())
                 throw std::runtime_error("JSON root must be an array");
 
