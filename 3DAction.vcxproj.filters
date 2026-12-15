@@ -617,8 +617,6 @@
     <ClInclude Include="Game\GamePlay\Data\AnimationAttackData.h" />
     <ClInclude Include="Game\GamePlay\Enemy\BossHitboxes.h" />
     <ClInclude Include="InterFace\IColliderPartProvider.h" />
-    <ClInclude Include="Game\GamePlay\Maps\SDF.h" />
-    <ClInclude Include="Lib\MathData.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -932,17 +930,6 @@
     <ClCompile Include="Game\GamePlay\State\Boss\BossBrain.cpp" />
     <ClCompile Include="Game\GamePlay\State\Boss\BossMove.cpp" />
     <ClCompile Include="Game\GamePlay\Enemy\BossHitboxes.cpp" />
-    <ClCompile Include="Game\GamePlay\Maps\SDF.cpp" />
-    <ClCompile Include="Lib\MathData.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\BoxCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\CompoundCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\CpsuleCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\CylinderCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\OBBCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\SphereCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\TriangleCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\LineCollider.cpp" />
-    <ClCompile Include="Common\Collider\Colliders\PlaneCollider.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="directx.ico">
@@ -1041,8 +1028,6 @@
     <None Include="Resources\Jsons\BossAlgorithmData.json" />
     <None Include="Resources\Jsons\BossMoveData.json" />
     <None Include="Resources\Jsons\AnimationAttackData.json" />
-    <None Include="Resources\Jsons\EnemyParameter\BossA.json" />
-    <None Include="Resources\Jsons\EnemyParameter\EnemyTemplate.json" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\Shaders\HitEffectPSShader.hlsl">
@@ -1093,8 +1078,5 @@
     <FxCompile Include="TransitionVS.hlsl">
       <Filter>Resources\Shaders</Filter>
     </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="Resources\Jsons\EnemyParameter\Infantry.json" />
   </ItemGroup>
 </Project>
