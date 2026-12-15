@@ -24,7 +24,6 @@
 
 using namespace DirectX;
 struct OctreeNode;
-//class GameObject;
 
 enum class Type
 {
@@ -84,17 +83,7 @@ class Collider
 
 public:
 
-	Collider(const SimpleMath::Vector3& pos, const SimpleMath::Vector3& size, const SimpleMath::Vector3& vec, const Type& type, bool isTrigger)
-		: position{pos}
-		, size{size}
-		, vec{vec}
-		, m_type{type}
-		, m_isTrigger{isTrigger}
-		, m_offset{}
-		, m_isDirty{true}
-		, m_octreeIndex{100000000}
-		, isStatic{}
-	{};
+	Collider(const SimpleMath::Vector3& pos, const SimpleMath::Vector3& size, const SimpleMath::Vector3& vec, const Type& type, bool isTrigger);
 
 	virtual ~Collider() {};
 
@@ -110,36 +99,12 @@ public:
 	// 回転量取得
 	virtual SimpleMath::Vector3 GetVector() const { return vec; }
 	// 位置更新
-	virtual void AddPos( SimpleMath::Vector3 pos) { 
-		if (pos != SimpleMath::Vector3::Zero)
-		{
-			position += pos;
-			m_isDirty = true;
-		}
-	}
-	virtual void SetPos( SimpleMath::Vector3 pos) { 
-		if (position != pos)
-		{
-			position = pos; 
-			m_isDirty = true;
-		}
-	}
+	virtual void AddPos(SimpleMath::Vector3 pos);
+	virtual void SetPos(SimpleMath::Vector3 pos);
 	// 大きさ更新
-	virtual void SetSize( SimpleMath::Vector3 s) {
-		if (size != s)
-		{
-			size = s;
-			m_isDirty = true;
-		}
-	}
+	virtual void SetSize(SimpleMath::Vector3 s);
 	// 回転量更新
-	virtual void SetRotatetion(SimpleMath::Vector3 v) { 
-		if (vec != v)
-		{
-			vec = v; 
-			m_isDirty = true;	
-		}
-	}
+	virtual void SetRotatetion(SimpleMath::Vector3 v);
 	// 当たり判定の描画
 	virtual void Draw(XMVECTORF32 color = Colors::Yellow);
 	// 種類取得
@@ -157,9 +122,7 @@ public:
 	// 参照可能か決める
 	void SetEnable(bool e) { m_enable = e; }
 	// 参照可能かどうか取得
-	bool GetEnable() const { 
-		return m_enable; 
-	}
+	bool GetEnable() const { return m_enable; }
 	// オフセット設定
 	void SetPosOffset(SimpleMath::Vector3 offset) { if (m_offset != offset) { m_offset = offset; m_isDirty = true; } }
 	// オフセット取得
@@ -186,7 +149,6 @@ public:
 	uint32_t& GetNode() { return m_octreeIndex; }
 
 protected:
-
 
 	// 位置と大きさ
 	SimpleMath::Vector3 position;
@@ -305,8 +267,6 @@ class PlaneCollider : public Collider
 		// 情報をすべてリセット
 		void Clear();	
 
-
-
 		// ---- 定数 ---- //
 		static const PlaneCollider Zero;
 		static const PlaneCollider One;
@@ -324,44 +284,18 @@ class PlaneCollider : public Collider
 class BoxCollider : public Collider
 	{
 
-
 	public:
 
 		// ---- コンストラクタ ---- //
 		BoxCollider();
 		BoxCollider(float f);
-		/// <summary>
-		/// 立方体コンストラクタ
-		/// </summary>
-		/// <param name="f">辺の長さ</param>
-		/// <param name="center">中心座標かどうか</param>
 		BoxCollider(float f, bool center);
-		/// <summary>
-		/// 直方体コンストラクタ
-		/// </summary>
-		/// <param name="pos">位置</param>
-		/// <param name="size">大きさ</param>
-		/// <param name="center">中心座標かどうか</param>
-		/// <param name="isTrigger">すり抜けるか</param>
 		BoxCollider(SimpleMath::Vector3 pos, SimpleMath::Vector3 size, bool center = true, bool isTrigger = false);
-		/// <summary>
-		/// 直方体コンストラクタ
-		/// </summary>
-		/// <param name="pos">初期座標</param>
-		/// <param name="size">初期サイズ</param>
-		/// <param name="vec">回転量</param>
 		BoxCollider(SimpleMath::Vector3 pos, SimpleMath::Vector3 size, SimpleMath::Vector3 vec, bool center = true, bool isTrigger = false);
 
 		virtual bool IsPointInside(const SimpleMath::Vector3& point) const override;
-
 		// 各サイズを軸ごとに計算して一つの長さにする
-		float* GetAxisFromSize(SimpleMath::Vector3 v) {
-			float f = (v.x * GetSize().x / 2 +
-				v.y * GetSize().y / 2 +
-				v.z * GetSize().z / 2);
-			return &f;
-		}
-
+		float* GetAxisFromSize(SimpleMath::Vector3 v);
 		// 情報をすべてリセットに
 		void Clear();
 
@@ -379,19 +313,11 @@ class CompoundCollider : public BoxCollider
 {
 public:
 	
-	CompoundCollider(IColliderPartProvider* owner, SimpleMath::Vector3 pos, SimpleMath::Vector3 size, bool isTrigger = false)
-		: BoxCollider(pos, size, true, isTrigger)
-		, m_colliderPartOwner{owner}
-	{
-		m_type = Type::Compound;
-	}
-
+	CompoundCollider(IColliderPartProvider* owner, SimpleMath::Vector3 pos, SimpleMath::Vector3 size, bool isTrigger = false);
 	void Draw(XMVECTORF32 color = Colors::Yellow) override;
-
 	IColliderPartProvider* GetColliderPartOwner() { return m_colliderPartOwner; }
 
 private:
-	
 	IColliderPartProvider* m_colliderPartOwner;
 
 };
@@ -401,11 +327,7 @@ class OBBCollider : public BoxCollider
 public:
 
 public:
-	OBBCollider(SimpleMath::Vector3 pos, SimpleMath::Vector3 size, SimpleMath::Vector3 rotation, bool isTrigger = false)
-		: BoxCollider(pos, size, rotation, isTrigger)
-	{
-		m_type = Type::OBB;
-	}
+	OBBCollider(SimpleMath::Vector3 pos, SimpleMath::Vector3 size, SimpleMath::Vector3 rotation, bool isTrigger = false);
 
 	SimpleMath::Vector3 GetCenter() const override { return position; } ;
 	SimpleMath::Vector3 GetRotation() const { return vec; } // 意味を明示するラッパー
@@ -435,9 +357,7 @@ public :
 
 	// 情報をすべてゼロに
 	void Clear();
-
 	bool IsPointInside(const SimpleMath::Vector3& point) const override;
-
 	// 位置取得
 	SimpleMath::Vector3 GetPos() const override { return GetCenter(); };
 	// 直径取得
@@ -447,7 +367,6 @@ public :
     void SetRadius(float value) { r = value; SetSize(SimpleMath::Vector3(value, value, value)); }
 	// 中心を取得
 	SimpleMath::Vector3 GetCenter() const override { return position; }
-
 	// 球の線分描画
 	void Draw(XMVECTORF32 color = Colors::Yellow) override;
 
@@ -459,7 +378,6 @@ private:
 
 	// 半径
 	float r;
-
 	friend class CollisionManager;
 };
 
@@ -486,16 +404,7 @@ public:
 	bool IsPointInside(const SimpleMath::Vector3& point) const override;
 
 	float GetRadius() const { return r; }
-    void SetDimensions(float radius, float length, SimpleMath::Vector3 direction)
-    {
-        r = radius;
-        height = length;
-        halfHeight = length * 0.5f;
-        axis = direction.LengthSquared() > 0.0001f ? direction : SimpleMath::Vector3::Up;
-        axis.Normalize();
-        SetSize(SimpleMath::Vector3(radius, length, radius));
-        m_isDirty = true;
-    }
+	void SetDimensions(float radius, float length, SimpleMath::Vector3 direction);
 	float GetHeight() const { return height; }       // 円柱部分の長さ(半球を除いた長さ)
 	float GetHalfHeight() const { return halfHeight; }
 
@@ -541,16 +450,7 @@ public:
 	bool IsPointInside(const SimpleMath::Vector3& point) const override;
 
 	float GetRadius() const { return r; }
-    void SetDimensions(float radius, float length, SimpleMath::Vector3 direction)
-    {
-        r = radius;
-        height = length;
-        halfHeight = length * 0.5f;
-        axis = direction.LengthSquared() > 0.0001f ? direction : SimpleMath::Vector3::Up;
-        axis.Normalize();
-        SetSize(SimpleMath::Vector3(radius, length, radius));
-        m_isDirty = true;
-    }
+	void SetDimensions(float radius, float length, SimpleMath::Vector3 direction);
 	float GetHeight() const { return height; }
 	float GetHalfHeight() const { return halfHeight; }
 
